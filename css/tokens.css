@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url(../assets/fonts/vazirmatn-arabic-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: Inter;
+  src: url(../assets/fonts/inter-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: JetBrains;
+  src: url(../assets/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+:root {
+  --paper: #f3f1eb;
+  --white: #fff;
+  --ink: #161616;
+  --blue: #2547e8;
+  --vermilion: #e64b35;
+  --muted: #6b6b66;
+  --grid: #d4d2cb;
+  --blue-tint: #e5e9ff;
+  --event-text: #b93625;
+  --hero: 138px;
+  --chapter: 88px;
+  --title: 56px;
+  --body: 30px;
+  --label: 22px;
+  --caption: 18px;
+  --meta: 16px;
+  --mono: JetBrains, Consolas, monospace;
+  --latin: Inter, Arial, sans-serif;
+  --fa: Vazirmatn, Inter, Tahoma, sans-serif;
+}

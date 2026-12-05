@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <meta charset="utf-8" /><title>زبان بصری تحلیل بقا</title
+  ><link rel="stylesheet" href="../css/tokens.css" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f1eb;
+      color: #161616;
+      font:
+        24px/1.6 Vazirmatn,
+        Tahoma,
+        sans-serif;
+    }
+    main {
+      max-width: 1380px;
+      margin: auto;
+      padding: 6vw;
+    }
+    h1 {
+      font-size: clamp(55px, 8vw, 125px);
+      line-height: 1.15;
+      margin: 1rem 0;
+    }
+    header,
+    section,
+    footer {
+      border-top: 1px solid #161616;
+      padding: 24px 0;
+    }
+    header,
+    footer,
+    .palette,
+    .specimen {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+    small,
+    em {
+      font:
+        15px/1.4 Inter,
+        Arial,
+        sans-serif;
+      letter-spacing: 0.1em;
+    }
+    section h2 {
+      font-size: 26px;
+      margin: 0 0 20px;
+    }
+    .palette {
+      direction: ltr;
+      gap: 0;
+    }
+    .palette span {
+      flex: 1;
+      padding: 55px 12px 12px;
+      font: 16px monospace;
+    }
+    .specimen strong {
+      font-size: 80px;
+      color: #2547e8;
+    }
+    .specimen svg {
+      width: 53%;
+    }
+    a {
+      color: #2547e8;
+    }
+  </style>
+  <main>
+    <header><span>مطالعهٔ هویت بصری</span><small>SURVIVAL ANALYSIS</small></header>
+    <h1>تحلیل بقا</h1>
+    <p>خط زمان، نشانهٔ رویداد و پلهٔ بقا</p>
+    <section>
+      <h2>رنگ و معنا</h2>
+      <div class="palette">
+        <span style="background: #161616; color: white">161616</span
+        ><span style="background: #2547e8; color: white">2547E8</span
+        ><span style="background: #e64b35">E64B35</span><span style="background: #d4d2cb">D4D2CB</span
+        ><span>F3F1EB</span>
+      </div>
+    </section>
+    <section class="specimen">
+      <div><strong>زمان</strong><br />واحد مشاهده</div>
+      <svg viewBox="0 0 520 170" aria-label="خط زمان، رویداد، سانسور و پله">
+        <path d="M5 25H175 M5 56H275 M5 87H368" stroke="#161616" stroke-width="4" />
+        <g fill="#e64b35">
+          <circle cx="175" cy="25" r="9" />
+          <circle cx="368" cy="87" r="9" />
+        </g>
+        <path d="M275 44v24" stroke="#6b6b66" stroke-width="5" />
+        <path d="M5 121h170v16h193v20h145" fill="none" stroke="#2547e8" stroke-width="7" />
+      </svg>
+    </section>
+    <footer><span>بوم ۱۶۰۰ × ۹۰۰</span><a href="../index.html">نمایش دوره</a></footer>
+  </main>
+</html>

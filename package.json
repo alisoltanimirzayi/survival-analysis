@@ -1,0 +1,15 @@
+{
+  "name": "survival-analysis-course",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild js/main.js --bundle --format=iife --target=es2022 --loader:.csv=text --outfile=js/deck.js",
+    "test:visual": "node tests/review.cjs",
+    "test": "node --test tests/navigation.test.js tests/calculations.test.js",
+    "test:integration": "node tests/integration.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.56.1"
+  }
+}

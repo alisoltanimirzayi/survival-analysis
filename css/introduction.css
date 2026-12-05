@@ -1,0 +1,549 @@
+/* Course opening, on the same 1600 × 900 editorial grid as the teaching plates. */
+.title-block {
+  position: absolute;
+  right: 96px;
+  top: 240px;
+  width: 790px;
+}
+.title-block > p {
+  font-size: 26px;
+  color: var(--muted);
+}
+.title-block h1 {
+  font-size: 158px;
+  font-weight: 920;
+  line-height: 1.35;
+}
+.title-block h2 {
+  font-size: 45px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.title-block > span {
+  display: block;
+  font-size: 26px;
+  margin-top: 42px;
+  color: var(--muted);
+}
+.title-imprint {
+  position: absolute;
+  inset: 159px auto 156px 96px;
+  width: 440px;
+  overflow: hidden;
+  background: var(--blue);
+}
+.title-imprint i {
+  position: absolute;
+  width: 660px;
+  height: 660px;
+  border: 62px solid var(--paper);
+  border-radius: 50%;
+  left: -426px;
+  top: -235px;
+}
+.title-imprint i + i {
+  width: 900px;
+  height: 900px;
+  top: -215px;
+  left: 240px;
+  border-width: 84px;
+}
+#slide[data-id="ch1"] .chapter-copy {
+  top: 245px;
+  width: 880px;
+}
+#slide[data-id="ch1"] .chapter-copy p {
+  max-width: 790px;
+  line-height: 1.7;
+}
+#slide[data-id="ch1"] .chapter-number {
+  top: 165px;
+}
+#slide.roadmap .row-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 26px;
+}
+.map-name {
+  font-weight: 650;
+}
+.map-description {
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 400;
+}
+#slide.roadmap .toc-row {
+  gap: 14px;
+}
+#slide.roadmap .toc-row b {
+  min-width: 51px;
+  font-size: 43px;
+}
+
+.lecture-page {
+  position: absolute;
+  inset: 134px 96px 107px;
+  display: flex;
+  flex-direction: column;
+}
+.lecture-page > h1 {
+  font-size: 54px;
+  line-height: 1.42;
+  font-weight: 780;
+  text-wrap: balance;
+  max-width: 1390px;
+}
+.lecture-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+}
+.lecture-body h2 {
+  line-height: 1.5;
+}
+.lecture-note,
+.lecture-prompt,
+.term-reveal {
+  border-inline-start: 5px solid var(--blue);
+  padding-inline-start: 24px;
+}
+.lecture-note {
+  font-size: 28px;
+  line-height: 1.65;
+  color: var(--blue);
+}
+.lecture-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+.lecture-prompt p {
+  font-size: 29px;
+}
+.lecture-prompt button {
+  flex: none;
+  font-size: 20px;
+  color: var(--blue);
+  border-bottom: 1px solid;
+}
+.lecture-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 30px;
+  line-height: 1.55;
+}
+.lecture-table :is(td, th) {
+  padding: 21px 12px;
+  vertical-align: middle;
+}
+.lecture-table :is(td, th):first-child {
+  padding-inline-start: 0;
+}
+.lecture-table thead th {
+  font-size: 23px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--ink);
+  font-weight: 500;
+}
+.lecture-table tbody tr {
+  border-bottom: 1px solid var(--grid);
+}
+.lecture-table tbody th {
+  font-weight: 620;
+}
+.lecture-table td {
+  color: var(--ink);
+}
+[data-id="time-questions"] tbody td {
+  color: var(--blue);
+  font-weight: 580;
+}
+[data-id="applications"] .lecture-table {
+  font-size: 25px;
+}
+[data-id="applications"] .lecture-table :is(td, th) {
+  padding-block: 15px;
+}
+[data-id="applications"] th:nth-child(1) {
+  width: 20%;
+}
+[data-id="applications"] th:nth-child(2) {
+  width: 22%;
+}
+[data-id="applications"] th:nth-child(3) {
+  width: 20%;
+}
+[data-id="methods"] th:nth-child(1) {
+  width: 27%;
+}
+.lecture-pairs {
+  border-top: 2px solid var(--ink);
+}
+.lecture-pairs > div {
+  display: grid;
+  grid-template-columns: 29% 1fr;
+  align-items: baseline;
+  gap: 40px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--grid);
+}
+.lecture-pairs h2 {
+  font-weight: 680;
+  font-size: 34px;
+  color: var(--blue);
+}
+.lecture-pairs p {
+  font-size: 31px;
+  line-height: 1.6;
+}
+.history-spread,
+.design-spread,
+.hundred-spread {
+  display: grid;
+  align-items: center;
+  gap: 80px;
+}
+.history-spread {
+  grid-template-columns: 33% 1fr;
+}
+.historical-year,
+.sample-size {
+  border-inline-end: 1px solid var(--grid);
+}
+.historical-year b,
+.sample-size b {
+  display: block;
+  font-size: 147px;
+  color: var(--blue);
+  font-weight: 830;
+  line-height: 1.25;
+}
+.historical-year span,
+.sample-size > p {
+  font-size: 30px;
+}
+.history-narrative h2 {
+  font-size: 39px;
+  margin-bottom: 22px;
+}
+.history-narrative p {
+  font-size: 29px;
+  margin-top: 16px;
+}
+.definition-text {
+  font-size: 39px;
+  line-height: 1.8;
+  max-width: 1280px;
+}
+.origin-line,
+.training-line {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 34px 22px 0;
+}
+.origin-line:before,
+.training-line:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--blue);
+  top: 50px;
+}
+.origin-line > div,
+.training-line > div {
+  text-align: center;
+  position: relative;
+}
+.origin-line > :first-child,
+.training-line > :first-child {
+  text-align: left;
+}
+.origin-line > :last-child,
+.training-line > :last-child {
+  text-align: right;
+}
+.origin-line > div b,
+.training-line b {
+  display: block;
+  color: var(--blue);
+  font-size: 24px;
+  font-weight: 600;
+}
+.origin-line > div p,
+.training-line span {
+  display: block;
+  margin-top: 30px;
+  font-size: 32px;
+}
+.origin-line > :first-child:after,
+.origin-line > :last-child:after,
+.training-line > div:after {
+  content: "";
+  position: absolute;
+  top: 44px;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.origin-line > :last-child:after,
+.training-line > :last-child:after {
+  left: auto;
+  right: 0;
+  background: var(--vermilion);
+}
+.training-line > :nth-child(2):after {
+  left: calc(50% - 7px);
+}
+.training-line {
+  margin-bottom: 70px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.design-spread {
+  grid-template-columns: 30% 1fr;
+}
+.design-spread .lecture-pairs > div {
+  padding: 13px 0;
+  grid-template-columns: 28% 1fr;
+  gap: 20px;
+}
+.design-spread .lecture-pairs h2 {
+  font-size: 25px;
+}
+.design-spread .lecture-pairs p {
+  font-size: 29px;
+}
+.question-list > div {
+  padding: 17px 0;
+  grid-template-columns: 24% 1fr;
+}
+.timing-key {
+  font-size: 24px;
+  color: var(--muted);
+}
+.timing-chart {
+  border-top: 1px solid var(--grid);
+}
+.timing-row {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  align-items: center;
+  gap: 50px;
+  border-bottom: 1px solid var(--grid);
+  padding: 3px 0;
+}
+.timing-row h2 {
+  font-size: 33px;
+  color: var(--blue);
+}
+.timing-row p {
+  font-size: 26px;
+}
+.timing-row svg {
+  height: 169px;
+}
+.timing-axis-label {
+  display: block;
+  font-size: 21px;
+  color: var(--muted);
+  text-align: center;
+  width: calc(74% - 50px);
+  margin-inline-start: auto;
+}
+.timing-row svg text {
+  font: 22px var(--fa);
+}
+[data-id="employment-timing"] .lecture-body {
+  gap: 12px;
+}
+.hundred-spread {
+  grid-template-columns: 1fr 445px;
+}
+.hundred-spread figure {
+  margin: 0;
+  text-align: center;
+}
+.hundred-spread figure svg {
+  width: 335px;
+  margin: auto;
+}
+.hundred-spread figcaption {
+  font-size: 21px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.hundred-spread h2 {
+  font-size: 44px;
+}
+.hundred-spread p {
+  font-size: 29px;
+  max-width: 800px;
+}
+.outcome-key {
+  margin: 29px 0;
+  display: grid;
+  gap: 8px;
+}
+.outcome-key span {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 32px;
+}
+.outcome-key i {
+  background: var(--vermilion);
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+}
+.outcome-key span + span i {
+  border: 2px solid var(--muted);
+  background: none;
+}
+.person-lines {
+  margin: 22px 0;
+}
+.person-lines > div {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  gap: 60px;
+  padding: 16px 0;
+}
+.person-id b {
+  display: block;
+  color: var(--blue);
+  font-size: 30px;
+}
+.person-id span {
+  font-size: 25px;
+}
+.track {
+  width: 100%;
+  height: 3px;
+  background: var(--grid);
+}
+.track > span {
+  display: block;
+  height: 5px;
+  background: var(--blue);
+  position: relative;
+}
+.track i {
+  display: block;
+  position: absolute;
+  right: -6px;
+  top: -5px;
+}
+.track .job {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--vermilion);
+}
+.track .last-seen {
+  width: 4px;
+  height: 22px;
+  top: -9px;
+  right: 0;
+  background: var(--muted);
+}
+.person-axis > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 21px;
+}
+.approaches {
+  margin: 0;
+  list-style-type: persian;
+  padding-inline-start: 52px;
+}
+.approaches li {
+  padding: 14px 12px;
+  font-size: 33px;
+  border-bottom: 1px solid var(--grid);
+}
+.approaches li::marker {
+  color: var(--blue);
+}
+[data-id="duration"] .lecture-pairs > div {
+  grid-template-columns: 37% 1fr;
+  padding: 19px 0;
+}
+[data-id="duration"] .lecture-pairs h2,
+[data-id="duration"] .lecture-pairs p {
+  font-size: 28px;
+}
+.term-reveal {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.term-reveal h2 {
+  flex: none;
+  font-size: 35px;
+  color: var(--blue);
+}
+.term-reveal bdi {
+  font: normal 23px var(--latin);
+}
+.term-reveal p {
+  font-size: 26px;
+}
+.levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: none;
+  gap: 70px;
+}
+.levels > div {
+  display: block;
+  border-top: 3px solid var(--ink);
+  border-bottom: 0;
+}
+.levels h2 {
+  font-size: 29px;
+  margin-bottom: 20px;
+}
+.levels p {
+  font-size: 44px;
+  font-weight: 620;
+}
+.synthesis-lines > div {
+  grid-template-columns: 34% 1fr;
+}
+.lecture-table th:empty,
+.lecture-table td:empty {
+  border-bottom-color: transparent;
+}
+[data-id="intro-practice"] .lecture-table th:nth-child(1) {
+  width: 20%;
+}
+[data-id="intro-practice"] .lecture-table th:nth-child(2) {
+  width: 30%;
+}
+.bridge-explanation {
+  font-size: 28px;
+}
+#panel .script-notes,
+#talk-notes {
+  white-space: pre-line;
+}
+.notes-source {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}

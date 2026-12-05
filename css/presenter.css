@@ -1,0 +1,46 @@
+body.presenter {
+  overflow: auto;
+  background: var(--paper);
+  font: 20px/1.65 var(--fa);
+}
+.presenter-layout {
+  max-width: 1500px;
+  margin: auto;
+  padding: 22px 4vw;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px 30px;
+}
+.presenter-layout header {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ink);
+}
+.presenter-layout header h1 {
+  font-size: 32px;
+}
+.presenter-layout h2 {
+  font-size: 22px;
+}
+.presenter-layout iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--grid);
+  display: block;
+}
+.presenter-layout time {
+  font: 22px var(--mono);
+}
+.presenter-layout aside button {
+  border-bottom: 2px solid var(--blue);
+  margin: 10px 0 0 20px;
+}
+.presenter-notes p {
+  margin-top: 8px;
+}
+.presenter-layout aside {
+  border-right: 1px solid var(--grid);
+  padding-right: 22px;
+}

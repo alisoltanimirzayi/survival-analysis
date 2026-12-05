@@ -1,0 +1,10 @@
+[
+  {"id":"A","month":2,"event":1},
+  {"id":"B","month":3,"event":0},
+  {"id":"C","month":4,"event":1},
+  {"id":"D","month":6,"event":1},
+  {"id":"E","month":6,"event":1},
+  {"id":"F","month":8,"event":0},
+  {"id":"G","month":10,"event":1},
+  {"id":"H","month":12,"event":0}
+]

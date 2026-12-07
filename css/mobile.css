@@ -1,0 +1,315 @@
+/* The presenter iframes keep the projection layout, even on a small screen. */
+.mobile-reader {
+  --bar-height: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  font-size: 17px;
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.mobile-reader #stage {
+  position: absolute;
+  inset: 0 0 calc(var(--bar-height) + var(--safe-bottom));
+  transform: none;
+  width: auto;
+  height: auto;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: auto;
+}
+.mobile-reader.readonly #stage { bottom: 0; }
+.mobile-reader #stage #slide {
+  --gutter: clamp(18px, 5vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  padding: max(15px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 16px max(var(--gutter), env(safe-area-inset-left));
+  font-size: 17px;
+  line-height: 1.65;
+
+  & > * {
+    position: relative;
+    inset: auto;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 720px;
+    min-width: 0;
+    margin-inline: auto;
+  }
+  & :is(section, aside, figure, header, .study-content, .coding) { min-width: 0; }
+  & :is(h1, .teaching-title) { font-size: clamp(27px, 6.8vw, 38px); line-height: 1.42; letter-spacing: -.025em; text-wrap: pretty; }
+  & h2 { font-size: 21px; line-height: 1.55; }
+  & h3 { font-size: 18px; line-height: 1.45; }
+  & :is(p, li, .definition-text, .struct-lead, .struct-closing, .bridge-explanation, .study-list li, .lr-details, .lesson-list > div, .struct-guide p) { font-size: 17px; line-height: 1.75; }
+  & :is(.running, .folio) { height: auto; min-height: 28px; gap: 12px; font-size: 12px; line-height: 1.45; }
+  & .running { align-items: flex-start; padding-bottom: 10px; }
+  & .running > :last-child { text-align: right; }
+  & .edition { font-size: 12px; }
+  & .folio { margin-top: auto; padding-top: 10px; }
+  & .page-num { flex-shrink: 0; font-size: 12px; }
+  & button, & summary { min-height: 44px; font-size: 15px; }
+  & :is(.title-block, .chapter-copy) { margin-top: clamp(12px, 4vh, 36px); }
+  & .title-block h1 { font-size: clamp(62px, 17vw, 99px); line-height: 1.35; }
+  & .title-block h2 { font-size: clamp(22px, 5.4vw, 30px); }
+  & .title-block > :is(span,p) { font-size: 16px; }
+  & .title-block > span { margin-top: 16px; }
+  &[data-id="cover"] .title-block { order: 1; }
+  &[data-id="cover"] .title-imprint { order: 2; }
+  &[data-id="cover"] .folio { order: 3; }
+  & .title-imprint { height: clamp(120px, 25vh, 220px); margin-block: 4px 16px; }
+  & .title-imprint i { width: 140%; height: auto; aspect-ratio: 1; border-width: clamp(18px, 4vw, 38px); left: -82%; top: -90%; }
+  & .title-imprint i + i { width: 150%; height: auto; left: 63%; top: -48%; }
+  & .chapter-number { font-size: clamp(70px, 21vw, 128px); line-height: 1; text-align: left; }
+  & .chapter-copy { margin-top: 0; }
+  & .chapter-copy > span { font-size: 15px; }
+  & .chapter-copy h1 { font-size: clamp(33px, 8vw, 48px); margin: 8px 0 14px; }
+  & .chapter-copy p { margin: 8px 0; }
+  & .chapter-print { max-width: 480px; }
+  & :is(.chapter-extra, .structure-reading, .risk-reset) { width: fit-content; margin-inline: max(0px, calc((100% - 720px)/2)) auto; }
+
+  & :is(.lecture-page, .lecture-body, .study-page, .structure-page, .lesson-page, .plate-layout, .formula-page, .comparison-page, .question-page, .decision-page, .workshop-book, .sessions, .toc-title, .boundary-head, .pause-plate) {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 20px;
+  }
+  & :is(.plate-spread, .lesson-spread, .study-pair, .study-trio, .struct-board, .reading-columns, .lecture-pairs > div, .history-spread, .design-spread, .hundred-spread, .levels, .comparison-rows section, .decision-page > div, .summary-sequence, .recall-data, .rossi-history, .rossi-design, .lab-body, .risk-body, .work-body, .twin-plots, .three-plots, .lesson-shapes) {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 18px; align-items: start;
+  }
+  & :is(.figure-note, figcaption, .bridge, .risk-population, .plot-labels, .lesson-legend, .partition-key, .timing-key, .struct-scale, .concept-gloss, .study-window small, .study-extents, .study-products small) { font-size: 14px; line-height: 1.55; }
+  & :is(.study-controls, .plate-controls, .map-actions, .code-resources, .recap-trail, .term-reveal, .lecture-prompt, .struct-rule, .km-status, .figure-bottom, .plot-labels, .lesson-legend, .partition-key) { flex-wrap: wrap; gap: 8px 16px; }
+  & :is(.study-choices, .study-products) { flex-wrap: wrap; gap: 6px; }
+  & :is(.map-actions, .boundary-bottom > div) { gap: 8px 16px; }
+  & :is(.lesson-spread aside, .lecture-note, .lecture-prompt, .term-reveal, .struct-guide, .struct-equations, .study-caption, .answer, .rossi-question) { padding-inline-start: 13px; border-inline-start-width: 3px; }
+  & :is(.lesson-spread aside p, .history-narrative p, .work-copy p, .plate-spread aside p) { margin-top: 8px; }
+  & :is(.plate-layout.wide .plate-spread, .plate-layout.wide aside, .forest-head) { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  & :is(.plate-layout.wide aside h2, .term-reveal h2) { white-space: normal; }
+  & :is(.concept-gloss, .hazard-subtitle, .teaching-title small) { font-size: 15px; }
+  & .study-page > header { gap: 2px 10px; }
+  & :is(.concept-lead, .study-opening) { margin-top: 8px; }
+  & .study-content { padding-top: 0; }
+  & .study-single { max-width: none; }
+  & .study-block > h2 { padding: 8px 0 10px; }
+  & .study-block > h2 bdi { font-size: 16px; }
+  & :is(.study-read, .study-range-row, .study-trio .study-read, .study-controls, .course-slider, .study-slider, .study-window, .study-products b) { font-size: 16px; }
+  & :is(.study-read strong, .study-read strong bdi) { font-size: 18px; }
+  & .study-read { padding: 7px 0; }
+  & .study-slider, & .course-slider { flex-wrap: wrap; gap: 4px 12px; }
+  & input[type="range"] { min-height: 44px; max-width: 100%; }
+  & .study-block pre, & .field-forms code { font-size: 14px; }
+  & .concept-outline li { grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 3px 7px; padding: 10px; min-height: 0; }
+  & .concept-outline strong { font-size: 17px; }
+  & .concept-outline .outline-number, & .concept-outline small { font-size: 13px; }
+  & .concept-outline li > span:not(.outline-number) { grid-row: 2; grid-column: 2 / -1; font-size: 15px; }
+  & .concept-outline small { grid-row: 1; grid-column: 3; }
+  & .cohort-grid { font-size: 15px; }
+  & .cohort-grid header, & .cohort-axis { font-size: 13px; }
+  & .cohort-grid.with-lines > :is(div,header):not(.cohort-axis) { grid-template-columns: 40px 42px 44px minmax(0, 1fr); }
+  & .cohort-grid.with-lines > .cohort-axis { margin-right: 126px; }
+
+  & .workshop-book-copy { order: -1; }
+  & .workshop-book-copy h1 { font-size: 17px; margin-bottom: 6px; }
+  & .workshop-book-copy h2 { font-size: 28px; }
+  & .workshop-book img { height: auto; width: min(52%, 190px); margin: 0 auto; }
+  & .workshop-description { margin-top: 18px; padding-top: 14px; }
+  & .reading-book { grid-template-columns: minmax(0, 1fr) 76px; grid-template-rows: auto; gap: 8px 14px; border-top: 1px solid var(--ink); padding-top: 12px; }
+  & .reading-cover { grid-column: 2; grid-row: 1 / 3; }
+  & .reading-cover img { width: 76px; height: auto; }
+  & .reading-book h2 { grid-column: 1; grid-row: 1; margin: 0; padding: 0; border: 0; font-size: 17px; }
+  & .reading-citation { grid-column: 1; grid-row: 2; margin: 0; }
+  & .reading-citation h3 { min-height: 0; }
+  & .reading-citation p { font-size: 14px; line-height: 1.45; }
+  & .reading-description { grid-column: 1 / -1; margin: 0; }
+  & .sessions::before { display: none; }
+  & .session-header { flex-wrap: wrap; gap: 4px 12px; padding-bottom: 8px; }
+  & .session-header span { font-size: 13px; }
+  & .toc-row { height: auto; min-height: 62px; gap: 9px; padding: 8px 4px; }
+  & .toc-row b { min-width: 27px; font-size: 23px; }
+  & .toc-row .row-title { font-size: 17px; gap: 1px; }
+  & .map-description, & .toc-row small, & .toc-row em { font-size: 13px; }
+  & .table-viewport, & .figure-viewport, & .code-print, & .formula-center, & .prominent-math, & .study-equation, & .km-math > .math {
+    max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  }
+  & .table-viewport:has(> table:first-child) { width: 100%; }
+  & :is(.table-viewport, .code-print)[data-pan]::after {
+    display: block; position: sticky; inset-inline-start: 0; width: fit-content; max-width: 100%;
+    margin-block-start: 5px; font: 12px/1.6 var(--fa); color: var(--muted); direction: rtl;
+  }
+  & .table-viewport[data-pan]::after { content: "↔  برای دیدن سایر ستون‌ها، جدول را به دو طرف بکشید."; right: 0; }
+  & .code-print[data-pan]::after { content: "↔  برای خواندن ادامهٔ کد، آن را به دو طرف بکشید."; left: 0; }
+  & :is(.formula-center, .prominent-math, .study-equation)[data-pan] { text-align: left; }
+  & :is(table, .clock-values table) { font-size: 15px; }
+  & :is(.evidence-table, .lecture-table, .clock-values table) :is(td, th) { font-size: 15px; padding: 8px 6px; line-height: 1.5; }
+  & .lecture-table { table-layout: auto; }
+  & .lecture-table:has(th:nth-child(4)) { min-width: 520px; }
+  & .evidence-table:has(th:nth-child(5)), & .lr-ledger { min-width: 460px; }
+  & .lr-register:has(details[open]) .table-viewport:has(> .lr-excerpt),
+  & .lesson-evidence:has(.lr-derivation[open]) > .table-viewport { display: none; }
+  & .lr-scroll { max-height: 52vh; }
+  & .figure-viewport { direction: ltr; }
+  & .figure-viewport svg { display: block; width: 100%; height: auto; max-height: none; }
+  & .figure-viewport.enlarged svg { width: max(100%, var(--detail-width)); }
+  & .mobile-figure button { display: block; margin-inline-start: auto; color: var(--blue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+  & .mobile-figure button[hidden] { display: none; }
+  & .mobile-figure { direction: rtl; }
+  & .plot-labels { margin-top: 8px; }
+  & :is(.formula-center, .prominent-math, .study-equation) { font-size: clamp(20px, 4.7vw, 30px); padding-block: 5px; }
+  & .twin-plots .prominent-math { margin: 4px 0; }
+  & :is(.risk-number strong, .historical-year b, .sample-size b, .shape-caption output, .archive-date strong, .pause-plate strong, .hr-example strong) { font-size: 56px; }
+  & :is(.risk-number > span, .lab-controls > label, .scale-label, .shape-caption span, .key, .timing-axis-label, .person-id span, .person-axis > div) { font-size: 15px; }
+  & :is(.risk-body, .lab-body) { gap: 14px; }
+  & :is(.km-figure, .main-risk) { max-width: 510px; margin-inline: auto; width: 100%; }
+  & .km-math { flex-direction: column; align-items: stretch; gap: 12px; }
+  & .km-math > .math { margin: 0; font-size: 23px; padding-block: 6px; }
+  & .km-status b { font-size: 20px; }
+  & .km-status span { font-size: 15px; }
+  & .figure-bottom { padding: 0; justify-content: center; font-size: 13px; }
+  & .keys { flex-wrap: wrap; gap: 12px; }
+  & .risk-number p { overflow-wrap: anywhere; }
+  & .lab-controls { grid-row: 1; border: none; padding: 0; }
+  & .lab-plots { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  & .lab-plot > span { font-size: 14px; }
+  & .lab-formulas { grid-column: 1; flex-wrap: wrap; gap: 8px; font-size: 19px; }
+  & .scale-label { margin-top: 12px; }
+  & .equation {
+    display: grid; grid-template-columns: auto auto auto auto; justify-content: center;
+    align-items: baseline; gap: 16px 6px; font-size: clamp(19px, 5.3vw, 32px);
+  }
+  & .multiply { grid-column: 3; grid-row: 1; font-size: 1em; }
+  & .term { display: contents; }
+  & .baseline > .math { grid-column: 2; grid-row: 1; }
+  & .relative > .math { grid-column: 4; grid-row: 1; }
+  & .stage-1 .relative > .math { opacity: .42; }
+  & .under { position: static; grid-row: 2; align-self: stretch; margin: 0; padding: 8px 4px; }
+  & .baseline .under { grid-column: 1 / 3; }
+  & .relative .under { grid-column: 3 / 5; }
+  & .under::before { display: none; }
+  & .under b, & .under span { width: auto; max-width: 9em; white-space: normal; font-size: 13px; }
+  & .forest-annot { gap: 10px; justify-content: flex-end; }
+  & .forest-annot b { font-size: 40px; }
+  & .forest-annot span { font-size: 14px; }
+  & .forest-plot { max-width: 510px; }
+  & .forest-plot .var-name { font-size: 20px; }
+  & .forest-plot :is(.table-head, .table-value) { font-size: 19px; }
+  & .work-copy { grid-row: 1; }
+  & .coding { margin: 0; }
+  & .tabs { gap: 8px; }
+  & .tabs button { font-size: 18px; padding: 8px; }
+  & .code-print { padding: 10px 0; min-height: 0; }
+  & .code-group { width: max-content; min-width: 100%; padding-inline-start: 8px; }
+  & .code-line, & .code-line code { font-size: 14px; line-height: 1.8; gap: 8px; }
+  & .code-line i { font-size: 11px; }
+  & .code-resources, & .code-resources span, & .code-step { font-size: 14px; }
+  & .code-resources a { display: inline-flex; align-items: center; min-height: 44px; }
+  & .subhead, & .subhead bdi { font-size: 15px; }
+  & .study-size { flex-wrap: wrap; margin-top: 16px; padding-top: 10px; gap: 6px; }
+  & .study-size b { font-size: 25px; }
+  & .study-size span { font-size: 14px; margin-left: 8px; }
+  & .lecture-pairs > div, & .comparison-rows section { gap: 4px; padding: 12px 0; }
+  & .historical-year, & .sample-size { border: 0; }
+  & .historical-year span, & .comparison-rows span, & .outcome-key span { font-size: 18px; }
+  & .history-narrative h2, & .levels h2 { margin-bottom: 5px; }
+  & .origin-line, & .training-line { margin: 20px 6px; gap: 8px; }
+  & :is(.origin-line, .training-line) b { font-size: 14px; }
+  & .training-line span { font-size: 15px; }
+  & .timing-row { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 10px 0; }
+  & .timing-axis-label { width: 100%; }
+  & .hundred-spread figure svg { width: min(100%, 220px); }
+  & .outcome-key { margin: 12px 0; }
+  & .person-lines > div { gap: 16px; }
+  & .person-id b, & .struct-end-label { font-size: 17px; }
+  & .term-reveal bdi { font-size: 15px; }
+  & .approaches { padding-inline-start: 28px; }
+  & .approaches li { padding: 9px 3px; }
+  & .struct-table thead th, & .struct-align-head { font-size: 16px; height: 44px; }
+  & .struct-table small, & .struct-lane-text { font-size: 14px; }
+  & .struct-table :is(td, tbody th) { font-size: 20px; height: 46px; }
+  & .struct-aligned > :is(.struct-lane, .struct-calc, .struct-empty) { height: 53px; }
+  & .struct-lane { margin-left: 32px; }
+  & .struct-lane::before { content: attr(data-person); position: absolute; left: -27px; bottom: 3px; font: 600 14px/1.5 var(--latin); }
+  & .struct-scale { margin-left: 32px; }
+  & .struct-calc::before { content: attr(data-person); margin-inline-end: auto; font: 600 14px var(--latin); }
+  & .struct-aligned > .struct-empty, & .struct-closing:empty { display: none; }
+  & .struct-equations, & .struct-calc, & .struct-rule > .struct-math { font-size: 22px; }
+  & .recap-trail { font-size: 14px; }
+  & .recap-trail span { padding: 4px 8px; }
+  & .rossi-source h2 { font-size: 44px; }
+  & .rossi-citation cite { font-size: 18px; }
+  & .rossi-tree > b, & .rossi-branches strong, & .summary-sequence strong, & .recall-data strong, & .decision-page strong { font-size: 26px; }
+  & .rossi-branches span, & .rossi-branches bdi, & .summary-sequence span, & .recall-data span, & .decision-page b { font-size: 15px; }
+  & .lesson-list > div { gap: 8px; font-size: 16px; padding: 10px 0; }
+  & .hr-example { height: auto; padding: 24px 0; }
+  & .hr-example span, & .pause-plate span { font-size: 17px; }
+  & .pause-plate { direction: rtl; }
+  & .pause-plate div { padding-right: 14px; }
+}
+.mobile-reader:not(.readonly) #edge {
+  inset: auto 0 0;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  transform: none;
+  background: var(--paper);
+  border-top: 1px solid var(--grid);
+  padding: 0 max(6px, env(safe-area-inset-right)) var(--safe-bottom) max(6px, env(safe-area-inset-left));
+}
+.mobile-reader #tools-toggle { display: none; }
+.mobile-reader #controls {
+  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center; gap: 4px; height: calc(var(--bar-height) - 1px); padding: 4px 0;
+  width: 100%; max-width: 720px; color: var(--ink); background: var(--paper);
+  visibility: visible; transform: none; transition: none;
+}
+.mobile-reader #controls button { min-height: 44px; padding: 5px; font-size: 15px; }
+.mobile-reader #controls button:hover { background: var(--blue-tint); }
+.mobile-reader #controls [data-go="next"] { background: var(--blue); color: white; font-weight: 650; }
+.mobile-reader #controls #mobile-tools { display: block; border-inline-start: 1px solid var(--grid); }
+.mobile-reader #mobile-tools[aria-expanded="true"] { color: var(--blue); }
+.mobile-reader #more-controls { display: none; }
+.mobile-reader.show-tools #more-controls {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  position: absolute; inset: auto 0 calc(100% + 1px); padding: 8px;
+  max-height: 65vh; overflow-y: auto; border: 1px solid var(--grid); background: var(--paper);
+  box-shadow: 0 -6px 24px #16161612;
+}
+.mobile-reader #panel { padding: 16px 18px; width: min(94vw, 560px); font-size: 16px; }
+.mobile-reader #panel :is(button, summary) { min-height: 44px; font-size: 16px; }
+.mobile-reader #panel .panel-top { align-items: center; gap: 8px; }
+.mobile-reader #panel h2 { font-size: 21px; }
+.mobile-reader #panel .panel-top button { min-width: 44px; font-size: 30px; }
+.mobile-reader #panel .menu-links { grid-template-columns: minmax(0, 1fr); }
+.mobile-reader #panel .session-links { gap: 8px; }
+.mobile-reader #panel summary { padding-block: 8px; }
+@media (min-width: 600px) {
+  .mobile-reader #stage #slide :is(.lab-plots, .twin-plots) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mobile-reader #stage #slide .lab-formulas { grid-column: 1 / -1; }
+}
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 600px) {
+  .mobile-reader { --bar-height: 48px; }
+  .mobile-reader #stage #slide {
+    padding-block: 8px; gap: 12px;
+    & :is(h1, .teaching-title) { font-size: 26px; }
+    & .running { min-height: 22px; padding-bottom: 5px; }
+    & .study-pair, & .rossi-design, & .struct-board, & .lesson-spread, & .risk-body, & .lab-body, & .work-body {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px;
+    }
+    & .work-copy, & .lab-controls { grid-row: auto; }
+    & .lesson-spread aside, & .risk-number { align-self: start; }
+    & .lab-plots { grid-template-columns: minmax(0, 1fr); }
+    & .lab-formulas { grid-column: 1; }
+    &[data-id="km"] {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      grid-template-areas: "head head" "title title" "math chart" "foot foot";
+      grid-template-rows: auto auto 1fr auto; align-items: start;
+      max-width: 860px; margin-inline: auto;
+    }
+    &[data-id="km"] .running { grid-area: head; }
+    &[data-id="km"] h1 { grid-area: title; }
+    & .km-figure { grid-area: chart; }
+    & .km-figure svg { max-height: clamp(165px, calc(100dvh - 177px), 300px); }
+    & .km-math { grid-area: math; align-self: center; }
+    & .km-math > .math { font-size: 18px; }
+    &[data-id="km"] .folio { grid-area: foot; }
+  }
+}

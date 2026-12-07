@@ -20,11 +20,11 @@ function riskDetail(time) {
 
 }
 function risk(s) {
-  return `<h1 class="teaching-title">مجموعه در معرض خطر <small dir="ltr">(Risk Set)</small></h1><p class="risk-definition">در هر زمان، کسانی در مجموعه در معرض خطرند که هنوز تحت مشاهده‌اند و پیش از آن زمان شغلی نیافته‌اند.</p><div class="risk-body"><div class="main-risk"><div id="risk-canvas" tabindex="0" role="slider" aria-label="ماه پیگیری" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${s.time}" aria-valuetext="ماه ${fa(s.time)}">${riskFigure(s.time)}</div><div class="figure-bottom"><div class="keys">${key()}</div><span>زمان از شروع بیکاری (ماه)</span></div></div><aside class="risk-number"><span>${s.time ? "درست پیش از ماه " + fa(s.time) : "در آغاز پیگیری"}</span><strong aria-label="شمار افراد در معرض خطر">${fa(atRisk(s.time))}</strong><h2>نفر در معرض خطر · <bdi>n(t)</bdi></h2><p>${riskDetail(s.time)}</p><small class="risk-population">نماد R(t) مجموعهٔ افراد و n(t) تعداد آن‌ها را نشان می‌دهد.</small></aside></div>`;
+  return `<h1 class="teaching-title">مجموعه در معرض خطر <small dir="ltr">(Risk Set)</small></h1><p class="risk-definition">در هر زمان، کسانی در مجموعه در معرض خطرند که هنوز تحت مشاهده‌اند و پیش از آن زمان شغلی نیافته‌اند.</p><div class="risk-body"><div class="main-risk"><div id="risk-canvas" tabindex="0" role="slider" aria-label="ماه پیگیری" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${s.time}" aria-valuetext="ماه ${fa(s.time)}">${riskFigure(s.time, undefined, true, s.chartWidth)}</div><div class="figure-bottom"><div class="keys">${key()}</div><span>زمان از شروع بیکاری (ماه)</span></div></div><aside class="risk-number"><span>${s.time ? "درست پیش از ماه " + fa(s.time) : "در آغاز پیگیری"}</span><strong aria-label="شمار افراد در معرض خطر">${fa(atRisk(s.time))}</strong><h2>نفر در معرض خطر · <bdi>n(t)</bdi></h2><p>${riskDetail(s.time)}</p><small class="risk-population">نماد R(t) مجموعهٔ افراد و n(t) تعداد آن‌ها را نشان می‌دهد.</small></aside></div>`;
 }
 export function riskUpdate(s) {
   const box = document.querySelector("#risk-canvas");
-  box.innerHTML = riskFigure(s.time);
+  box.innerHTML = riskFigure(s.time, undefined, true, s.chartWidth);
   box.setAttribute("aria-valuenow", s.time);
   box.setAttribute("aria-valuetext", "ماه " + fa(s.time));
   document.querySelector(".risk-number p").innerHTML=riskDetail(s.time);
@@ -42,7 +42,7 @@ function construction(s) {
   const formula = !s.step
     ? `\\widehat S(0)=${decimal}`
     : `\\widehat S(${r.time})=${exactEstimate(r.before)}\\times ${factor}=${exactEstimate(r.survival)}${relation} ${decimal}`;
-  return `<h1 class="teaching-title">منحنی بقا فقط با وقوع رویداد افت می‌کند</h1><div class="km-figure">${kmFigure(s.step, decimal)}</div><div class="km-math"><div class="km-status"><b>ماه ${fa(r.time)}</b><span>${description}　/　${fa(r.risk)} نفر در معرض خطر</span></div>${math(formula)}</div>`;
+  return `<h1 class="teaching-title">منحنی بقا فقط با وقوع رویداد افت می‌کند</h1><div class="km-figure">${kmFigure(s.step, decimal, s.chartWidth)}</div><div class="km-math"><div class="km-status"><b>ماه ${fa(r.time)}</b><span>${description}　/　${fa(r.risk)} نفر در معرض خطر</span></div>${math(formula)}</div>`;
 }
 function cox(s) {
   return `<h1 class="teaching-title">مخاطرهٔ فرد در مدل کاکس چگونه تعیین می‌شود؟</h1><div class="equation stage-${s.step}" dir="ltr"><div class="lhs">${math("h(t\\mid X) =")}</div><div class="term baseline">${math("h_0(t)")}<div class="under"><b>مخاطرهٔ پایه</b><span>نرخ رویداد در زمان <bdi>t</bdi> برای <bdi>X = 0</bdi></span></div></div><div class="multiply">×</div><div class="term relative">${math("\\exp(X\\beta)")}<div class="under"><b>ضریب مخاطرهٔ نسبی</b><span>اثر ضربی متغیرهای توضیحی</span></div></div></div>`;
@@ -107,7 +107,7 @@ function workshop(s) {
       "",
     )}</div><div class="code-print" dir="ltr">${printed}</div><div class="code-step">${s.step ? "برازش مدل کاکس با هفت متغیر توضیحی" : "خواندن داده و تعریف زمان و رویداد"}</div></section><div class="work-copy"><span class="subhead">مطالعهٔ رُسی <bdi>Rossi</bdi></span><h1>چه عواملی با زمان تا بازداشت مجدد ارتباط دارند؟</h1><p>در کارگاه اول، بقای بدون بازداشت ۷۷٫۸٪ و ۶۹٫۴٪ بود. اکنون کمک مالی را با ثابت گرفتن شش ویژگی دیگر مقایسه می‌کنیم.</p><div class="study-size"><b>۴۳۲</b><span>نفر در مطالعه</span><b>۱۱۴</b><span>رویداد</span></div></div></div>`;
 }
-function forest() {
-  return `<div class="forest-head"><h1>محکومیت‌های پیشین با مخاطرهٔ بیشترِ<br>بازداشت مجدد همراه‌اند</h1><div class="forest-annot"><b>۹٫۶٪</b><span>افزایش برآوردشده به ازای<br>هر محکومیت پیشین اضافی</span></div></div><div class="forest-plot">${forestFigure()}</div>`;
+function forest(s) {
+  return `<div class="forest-head"><h1>محکومیت‌های پیشین با مخاطرهٔ بیشترِ<br>بازداشت مجدد همراه‌اند</h1><div class="forest-annot"><b>۹٫۶٪</b><span>افزایش برآوردشده به ازای<br>هر محکومیت پیشین اضافی</span></div></div><div class="forest-plot">${forestFigure(s.mobile)}</div>`;
 }
 export const anchorDraws = [null, null, null, null, risk, construction, cox, lab, workshop, forest];

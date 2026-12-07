@@ -2654,8 +2654,8 @@
     return svg(446, 450, points2.join(""), "\u0635\u062F \u0646\u0641\u0631 \u062F\u0631 \u062F\u0647 \u0631\u062F\u06CC\u0641 \u062F\u0647\u200C\u062A\u0627\u06CC\u06CC");
   }
   var months = [0, 2, 4, 6, 8, 10, 12];
-  function riskFigure(t, count = teaching_default.length, cursor = true) {
-    const x = scale([0, 12], [59, 950]);
+  function riskFigure(t, count = teaching_default.length, cursor = true, width = 999) {
+    const x = scale([0, 12], [59, width - 49]);
     let marks = "";
     for (const month2 of months)
       marks += line(x(month2), 57, x(month2), 429, grid, 1) + label(x(month2), 466, month2);
@@ -2665,11 +2665,11 @@
       marks += '<g data-record-key="eight-' + p.id + '">' + label(19, y + 6, p.id, "middle", "tick") + `</g><g opacity="${alive ? 1 : 0.48}">` + line(x(0), y, x(p.month), y, alive ? ink : muted, alive ? 3.8 : 2.5) + endpoint(p, x(p.month), y, 7.1) + "</g>";
     }
     marks += line(x(0), 429, x(12), 429, ink, 1.3) + (cursor ? `<g transform="translate(${x(t)},38)"><path d="M-31 -20H31V10H8L0 19L-8 10H-31Z" fill="${blue}"/>${label(0, 2, "t=" + t, "middle", "cursor-label")}</g>` : "");
-    return svg(999, 493, marks, "\u062E\u0637 \u0632\u0645\u0627\u0646 \u0627\u0641\u0631\u0627\u062F \u0648 \u0646\u0634\u0627\u0646\u06AF\u0631 \u0642\u0627\u0628\u0644 \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC \u0632\u0645\u0627\u0646", 'id="risk-figure"');
+    return svg(width, 493, marks, "\u062E\u0637 \u0632\u0645\u0627\u0646 \u0627\u0641\u0631\u0627\u062F \u0648 \u0646\u0634\u0627\u0646\u06AF\u0631 \u0642\u0627\u0628\u0644 \u062C\u0627\u0628\u0647\u200C\u062C\u0627\u06CC\u06CC \u0632\u0645\u0627\u0646", 'id="risk-figure"');
   }
-  function kmFigure(step2, decimal) {
+  function kmFigure(step2, decimal, width = 1376) {
     const rows = km.slice(0, step2), row = rows.at(-1), time = row?.time || 0;
-    const x = scale([0, 12], [79, 1320]), sy = scale([0, 1], [401, 213]);
+    const x = scale([0, 12], [79, width - 56]), sy = scale([0, 1], [401, 213]);
     let marks = "";
     for (const t of months) marks += line(x(t), 12, x(t), 405, grid, 1) + label(x(t), 434, t);
     teaching_default.forEach((p, i) => {
@@ -2690,7 +2690,7 @@
         marks += line(x(r.time), sy(r.survival) - 8, x(r.time), sy(r.survival) + 8, muted, 3.5);
     if (row?.events) marks += circle(x(time), sy(row.survival), 7.2, red);
     if (!step2) marks += circle(x(0), sy(1), 5.5, blue);
-    const lastMonth = time === months.at(-1);
+    const lastMonth = time === months.at(-1) || width < 600 && time >= 9;
     marks += label(
       x(time) + (lastMonth ? -14 : 14),
       sy(row?.survival ?? 1) + (lastMonth ? -12 : 7),
@@ -2698,7 +2698,7 @@
       lastMonth ? "end" : "start",
       "km-estimate"
     );
-    return svg(1376, 446, marks, `\u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0647\u0634\u062A \u0641\u0631\u062F \u0648 \u0645\u0646\u062D\u0646\u06CC \u06A9\u0627\u067E\u0644\u0627\u0646\u2013\u0645\u0627\u06CC\u0631\u061B \u0628\u0642\u0627\u06CC \u0628\u0631\u0622\u0648\u0631\u062F\u06CC \u062F\u0631 \u0645\u0627\u0647 ${fa(time)} \u0628\u0631\u0627\u0628\u0631 \u0628\u0627 ${decimal} \u0627\u0633\u062A.`);
+    return svg(width, 446, marks, `\u067E\u06CC\u06AF\u06CC\u0631\u06CC \u0647\u0634\u062A \u0641\u0631\u062F \u0648 \u0645\u0646\u062D\u0646\u06CC \u06A9\u0627\u067E\u0644\u0627\u0646\u2013\u0645\u0627\u06CC\u0631\u061B \u0628\u0642\u0627\u06CC \u0628\u0631\u0622\u0648\u0631\u062F\u06CC \u062F\u0631 \u0645\u0627\u0647 ${fa(time)} \u0628\u0631\u0627\u0628\u0631 \u0628\u0627 ${decimal} \u0627\u0633\u062A.`);
   }
   function weibullFigure(kind, k, lambda) {
     const hazard = kind === "hazard", top2 = hazard ? 0.5 : 1;
@@ -2733,35 +2733,38 @@
     paro: "\u0622\u0632\u0627\u062F\u06CC \u0645\u0634\u0631\u0648\u0637",
     prio: "\u062A\u0639\u062F\u0627\u062F \u0645\u062D\u06A9\u0648\u0645\u06CC\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u06CC\u0646"
   };
-  function forestFigure() {
-    const x = d3.scaleLog().domain([0.25, 4]).range([275, 972]);
+  function forestFigure(compact = false) {
+    const x = d3.scaleLog().domain([0.25, 4]).range(compact ? [32, 478] : [275, 972]);
+    const width = compact ? 510 : 1400;
+    const first = compact ? 84 : 94, spacing = compact ? 66 : 58;
+    const bottom = compact ? 508 : 507;
     let marks = "";
     for (const t of [0.25, 0.5, 1, 2, 4]) {
       marks += line(
         x(t),
-        60,
+        compact ? 55 : 60,
         x(t),
-        507,
+        bottom,
         t === 1 ? ink : grid,
         t === 1 ? 1.8 : 1,
         t === 1 ? 'stroke-dasharray="5 6"' : ""
       ) + label(x(t), 540, t);
     }
-    marks += label(144, 33, "HR  [95% CI]", "middle", "table-head") + label(x(1), 33, "HR = 1", "middle", "table-head") + label(1368, 33, "\u0645\u062A\u063A\u06CC\u0631 \u0645\u062F\u0644", "end", "fa-label");
+    marks += compact ? label(8, 24, "HR  [95% CI]", "start", "table-head") : label(144, 33, "HR  [95% CI]", "middle", "table-head") + label(x(1), 33, "HR = 1", "middle", "table-head") + label(1368, 33, "\u0645\u062A\u063A\u06CC\u0631 \u0645\u062F\u0644", "end", "fa-label");
     rossi_fit_default.forEach((r, i) => {
-      const y = 94 + 58 * i, focus = r.term === "prio", c = focus ? blue : ink;
+      const y = first + spacing * i, focus = r.term === "prio", c = focus ? blue : ink;
       if (focus)
-        marks += `<rect x="3" y="${y - 25}" width="1370" height="50" fill="${blue}" opacity=".065"/>`;
-      marks += line(x(r.low), y, x(r.high), y, c, 3) + line(x(r.low), y - 7, x(r.low), y + 7, c, 2) + line(x(r.high), y - 7, x(r.high), y + 7, c, 2) + `<rect x="${x(r.hr) - 6.5}" y="${y - 6.5}" width="13" height="13" fill="${c}"/>` + label(1368, y + 7, variables[r.term], "end", "var-name", `style="fill:${c}"`) + label(
-        147,
-        y + 6,
+        marks += `<rect x="3" y="${y - (compact ? 43 : 25)}" width="${compact ? 504 : 1370}" height="${compact ? 62 : 50}" fill="${blue}" opacity=".065"/>`;
+      marks += line(x(r.low), y, x(r.high), y, c, 3) + line(x(r.low), y - 7, x(r.low), y + 7, c, 2) + line(x(r.high), y - 7, x(r.high), y + 7, c, 2) + `<rect x="${x(r.hr) - 6.5}" y="${y - 6.5}" width="13" height="13" fill="${c}"/>` + label(compact ? 502 : 1368, y + (compact ? -17 : 7), variables[r.term], "end", "var-name", `style="fill:${c}"`) + label(
+        compact ? 8 : 147,
+        y + (compact ? -17 : 6),
         `${r.hr.toFixed(2)}  [${r.low.toFixed(2)}, ${r.high.toFixed(2)}]`,
-        "middle",
+        compact ? "start" : "middle",
         "table-value",
         `style="fill:${c}"`
       );
     });
-    return svg(1400, 551, marks, "\u0647\u0641\u062A \u0646\u0633\u0628\u062A \u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u062A\u0639\u062F\u06CC\u0644\u200C\u0634\u062F\u0647 \u0628\u0627 \u0641\u0627\u0635\u0644\u0647\u0654 \u0627\u0637\u0645\u06CC\u0646\u0627\u0646 \u06F9\u06F5 \u062F\u0631\u0635\u062F");
+    return svg(width, 551, marks, "\u0647\u0641\u062A \u0646\u0633\u0628\u062A \u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u062A\u0639\u062F\u06CC\u0644\u200C\u0634\u062F\u0647 \u0628\u0627 \u0641\u0627\u0635\u0644\u0647\u0654 \u0627\u0637\u0645\u06CC\u0646\u0627\u0646 \u06F9\u06F5 \u062F\u0631\u0635\u062F");
   }
 
   // js/course/intro-plates.js
@@ -6087,11 +6090,11 @@
     return '<bdi dir="ltr">R(t) = { ' + r.ids.join(", ") + " }</bdi><br>\u0631\u0648\u06CC\u062F\u0627\u062F: " + fa(r.events) + "\u3000\u0633\u0627\u0646\u0633\u0648\u0631: " + fa(r.censors) + "<br>\u067E\u0633 \u0627\u0632 \u0627\u06CC\u0646 \u0632\u0645\u0627\u0646: " + fa(r.after) + " \u0646\u0641\u0631";
   }
   function risk(s) {
-    return `<h1 class="teaching-title">\u0645\u062C\u0645\u0648\u0639\u0647 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631 <small dir="ltr">(Risk Set)</small></h1><p class="risk-definition">\u062F\u0631 \u0647\u0631 \u0632\u0645\u0627\u0646\u060C \u06A9\u0633\u0627\u0646\u06CC \u062F\u0631 \u0645\u062C\u0645\u0648\u0639\u0647 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631\u0646\u062F \u06A9\u0647 \u0647\u0646\u0648\u0632 \u062A\u062D\u062A \u0645\u0634\u0627\u0647\u062F\u0647\u200C\u0627\u0646\u062F \u0648 \u067E\u06CC\u0634 \u0627\u0632 \u0622\u0646 \u0632\u0645\u0627\u0646 \u0634\u063A\u0644\u06CC \u0646\u06CC\u0627\u0641\u062A\u0647\u200C\u0627\u0646\u062F.</p><div class="risk-body"><div class="main-risk"><div id="risk-canvas" tabindex="0" role="slider" aria-label="\u0645\u0627\u0647 \u067E\u06CC\u06AF\u06CC\u0631\u06CC" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${s.time}" aria-valuetext="\u0645\u0627\u0647 ${fa(s.time)}">${riskFigure(s.time)}</div><div class="figure-bottom"><div class="keys">${key()}</div><span>\u0632\u0645\u0627\u0646 \u0627\u0632 \u0634\u0631\u0648\u0639 \u0628\u06CC\u06A9\u0627\u0631\u06CC (\u0645\u0627\u0647)</span></div></div><aside class="risk-number"><span>${s.time ? "\u062F\u0631\u0633\u062A \u067E\u06CC\u0634 \u0627\u0632 \u0645\u0627\u0647 " + fa(s.time) : "\u062F\u0631 \u0622\u063A\u0627\u0632 \u067E\u06CC\u06AF\u06CC\u0631\u06CC"}</span><strong aria-label="\u0634\u0645\u0627\u0631 \u0627\u0641\u0631\u0627\u062F \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631">${fa(atRisk(s.time))}</strong><h2>\u0646\u0641\u0631 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631 \xB7 <bdi>n(t)</bdi></h2><p>${riskDetail(s.time)}</p><small class="risk-population">\u0646\u0645\u0627\u062F R(t) \u0645\u062C\u0645\u0648\u0639\u0647\u0654 \u0627\u0641\u0631\u0627\u062F \u0648 n(t) \u062A\u0639\u062F\u0627\u062F \u0622\u0646\u200C\u0647\u0627 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F.</small></aside></div>`;
+    return `<h1 class="teaching-title">\u0645\u062C\u0645\u0648\u0639\u0647 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631 <small dir="ltr">(Risk Set)</small></h1><p class="risk-definition">\u062F\u0631 \u0647\u0631 \u0632\u0645\u0627\u0646\u060C \u06A9\u0633\u0627\u0646\u06CC \u062F\u0631 \u0645\u062C\u0645\u0648\u0639\u0647 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631\u0646\u062F \u06A9\u0647 \u0647\u0646\u0648\u0632 \u062A\u062D\u062A \u0645\u0634\u0627\u0647\u062F\u0647\u200C\u0627\u0646\u062F \u0648 \u067E\u06CC\u0634 \u0627\u0632 \u0622\u0646 \u0632\u0645\u0627\u0646 \u0634\u063A\u0644\u06CC \u0646\u06CC\u0627\u0641\u062A\u0647\u200C\u0627\u0646\u062F.</p><div class="risk-body"><div class="main-risk"><div id="risk-canvas" tabindex="0" role="slider" aria-label="\u0645\u0627\u0647 \u067E\u06CC\u06AF\u06CC\u0631\u06CC" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${s.time}" aria-valuetext="\u0645\u0627\u0647 ${fa(s.time)}">${riskFigure(s.time, void 0, true, s.chartWidth)}</div><div class="figure-bottom"><div class="keys">${key()}</div><span>\u0632\u0645\u0627\u0646 \u0627\u0632 \u0634\u0631\u0648\u0639 \u0628\u06CC\u06A9\u0627\u0631\u06CC (\u0645\u0627\u0647)</span></div></div><aside class="risk-number"><span>${s.time ? "\u062F\u0631\u0633\u062A \u067E\u06CC\u0634 \u0627\u0632 \u0645\u0627\u0647 " + fa(s.time) : "\u062F\u0631 \u0622\u063A\u0627\u0632 \u067E\u06CC\u06AF\u06CC\u0631\u06CC"}</span><strong aria-label="\u0634\u0645\u0627\u0631 \u0627\u0641\u0631\u0627\u062F \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631">${fa(atRisk(s.time))}</strong><h2>\u0646\u0641\u0631 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631 \xB7 <bdi>n(t)</bdi></h2><p>${riskDetail(s.time)}</p><small class="risk-population">\u0646\u0645\u0627\u062F R(t) \u0645\u062C\u0645\u0648\u0639\u0647\u0654 \u0627\u0641\u0631\u0627\u062F \u0648 n(t) \u062A\u0639\u062F\u0627\u062F \u0622\u0646\u200C\u0647\u0627 \u0631\u0627 \u0646\u0634\u0627\u0646 \u0645\u06CC\u200C\u062F\u0647\u062F.</small></aside></div>`;
   }
   function riskUpdate(s) {
     const box = document.querySelector("#risk-canvas");
-    box.innerHTML = riskFigure(s.time);
+    box.innerHTML = riskFigure(s.time, void 0, true, s.chartWidth);
     box.setAttribute("aria-valuenow", s.time);
     box.setAttribute("aria-valuetext", "\u0645\u0627\u0647 " + fa(s.time));
     document.querySelector(".risk-number p").innerHTML = riskDetail(s.time);
@@ -6105,7 +6108,7 @@
     const decimal = s.step ? String(Number(r.survival.toFixed(5))) : "1.0";
     const relation = Math.abs(r.survival - Number(decimal)) < 1e-12 ? "=" : "\\approx";
     const formula = !s.step ? `\\widehat S(0)=${decimal}` : `\\widehat S(${r.time})=${exactEstimate(r.before)}\\times ${factor}=${exactEstimate(r.survival)}${relation} ${decimal}`;
-    return `<h1 class="teaching-title">\u0645\u0646\u062D\u0646\u06CC \u0628\u0642\u0627 \u0641\u0642\u0637 \u0628\u0627 \u0648\u0642\u0648\u0639 \u0631\u0648\u06CC\u062F\u0627\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F</h1><div class="km-figure">${kmFigure(s.step, decimal)}</div><div class="km-math"><div class="km-status"><b>\u0645\u0627\u0647 ${fa(r.time)}</b><span>${description}\u3000/\u3000${fa(r.risk)} \u0646\u0641\u0631 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631</span></div>${math3(formula)}</div>`;
+    return `<h1 class="teaching-title">\u0645\u0646\u062D\u0646\u06CC \u0628\u0642\u0627 \u0641\u0642\u0637 \u0628\u0627 \u0648\u0642\u0648\u0639 \u0631\u0648\u06CC\u062F\u0627\u062F \u0627\u0641\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F</h1><div class="km-figure">${kmFigure(s.step, decimal, s.chartWidth)}</div><div class="km-math"><div class="km-status"><b>\u0645\u0627\u0647 ${fa(r.time)}</b><span>${description}\u3000/\u3000${fa(r.risk)} \u0646\u0641\u0631 \u062F\u0631 \u0645\u0639\u0631\u0636 \u062E\u0637\u0631</span></div>${math3(formula)}</div>`;
   }
   function cox(s) {
     return `<h1 class="teaching-title">\u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u0641\u0631\u062F \u062F\u0631 \u0645\u062F\u0644 \u06A9\u0627\u06A9\u0633 \u0686\u06AF\u0648\u0646\u0647 \u062A\u0639\u06CC\u06CC\u0646 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F</h1><div class="equation stage-${s.step}" dir="ltr"><div class="lhs">${math3("h(t\\mid X) =")}</div><div class="term baseline">${math3("h_0(t)")}<div class="under"><b>\u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u067E\u0627\u06CC\u0647</b><span>\u0646\u0631\u062E \u0631\u0648\u06CC\u062F\u0627\u062F \u062F\u0631 \u0632\u0645\u0627\u0646 <bdi>t</bdi> \u0628\u0631\u0627\u06CC <bdi>X = 0</bdi></span></div></div><div class="multiply">\xD7</div><div class="term relative">${math3("\\exp(X\\beta)")}<div class="under"><b>\u0636\u0631\u06CC\u0628 \u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u0646\u0633\u0628\u06CC</b><span>\u0627\u062B\u0631 \u0636\u0631\u0628\u06CC \u0645\u062A\u063A\u06CC\u0631\u0647\u0627\u06CC \u062A\u0648\u0636\u06CC\u062D\u06CC</span></div></div></div>`;
@@ -6160,8 +6163,8 @@
       ""
     )}</div><div class="code-print" dir="ltr">${printed}</div><div class="code-step">${s.step ? "\u0628\u0631\u0627\u0632\u0634 \u0645\u062F\u0644 \u06A9\u0627\u06A9\u0633 \u0628\u0627 \u0647\u0641\u062A \u0645\u062A\u063A\u06CC\u0631 \u062A\u0648\u0636\u06CC\u062D\u06CC" : "\u062E\u0648\u0627\u0646\u062F\u0646 \u062F\u0627\u062F\u0647 \u0648 \u062A\u0639\u0631\u06CC\u0641 \u0632\u0645\u0627\u0646 \u0648 \u0631\u0648\u06CC\u062F\u0627\u062F"}</div></section><div class="work-copy"><span class="subhead">\u0645\u0637\u0627\u0644\u0639\u0647\u0654 \u0631\u064F\u0633\u06CC <bdi>Rossi</bdi></span><h1>\u0686\u0647 \u0639\u0648\u0627\u0645\u0644\u06CC \u0628\u0627 \u0632\u0645\u0627\u0646 \u062A\u0627 \u0628\u0627\u0632\u062F\u0627\u0634\u062A \u0645\u062C\u062F\u062F \u0627\u0631\u062A\u0628\u0627\u0637 \u062F\u0627\u0631\u0646\u062F\u061F</h1><p>\u062F\u0631 \u06A9\u0627\u0631\u06AF\u0627\u0647 \u0627\u0648\u0644\u060C \u0628\u0642\u0627\u06CC \u0628\u062F\u0648\u0646 \u0628\u0627\u0632\u062F\u0627\u0634\u062A \u06F7\u06F7\u066B\u06F8\u066A \u0648 \u06F6\u06F9\u066B\u06F4\u066A \u0628\u0648\u062F. \u0627\u06A9\u0646\u0648\u0646 \u06A9\u0645\u06A9 \u0645\u0627\u0644\u06CC \u0631\u0627 \u0628\u0627 \u062B\u0627\u0628\u062A \u06AF\u0631\u0641\u062A\u0646 \u0634\u0634 \u0648\u06CC\u0698\u06AF\u06CC \u062F\u06CC\u06AF\u0631 \u0645\u0642\u0627\u06CC\u0633\u0647 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u0645.</p><div class="study-size"><b>\u06F4\u06F3\u06F2</b><span>\u0646\u0641\u0631 \u062F\u0631 \u0645\u0637\u0627\u0644\u0639\u0647</span><b>\u06F1\u06F1\u06F4</b><span>\u0631\u0648\u06CC\u062F\u0627\u062F</span></div></div></div>`;
   }
-  function forest() {
-    return `<div class="forest-head"><h1>\u0645\u062D\u06A9\u0648\u0645\u06CC\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u06CC\u0646 \u0628\u0627 \u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u0628\u06CC\u0634\u062A\u0631\u0650<br>\u0628\u0627\u0632\u062F\u0627\u0634\u062A \u0645\u062C\u062F\u062F \u0647\u0645\u0631\u0627\u0647\u200C\u0627\u0646\u062F</h1><div class="forest-annot"><b>\u06F9\u066B\u06F6\u066A</b><span>\u0627\u0641\u0632\u0627\u06CC\u0634 \u0628\u0631\u0622\u0648\u0631\u062F\u0634\u062F\u0647 \u0628\u0647 \u0627\u0632\u0627\u06CC<br>\u0647\u0631 \u0645\u062D\u06A9\u0648\u0645\u06CC\u062A \u067E\u06CC\u0634\u06CC\u0646 \u0627\u0636\u0627\u0641\u06CC</span></div></div><div class="forest-plot">${forestFigure()}</div>`;
+  function forest(s) {
+    return `<div class="forest-head"><h1>\u0645\u062D\u06A9\u0648\u0645\u06CC\u062A\u200C\u0647\u0627\u06CC \u067E\u06CC\u0634\u06CC\u0646 \u0628\u0627 \u0645\u062E\u0627\u0637\u0631\u0647\u0654 \u0628\u06CC\u0634\u062A\u0631\u0650<br>\u0628\u0627\u0632\u062F\u0627\u0634\u062A \u0645\u062C\u062F\u062F \u0647\u0645\u0631\u0627\u0647\u200C\u0627\u0646\u062F</h1><div class="forest-annot"><b>\u06F9\u066B\u06F6\u066A</b><span>\u0627\u0641\u0632\u0627\u06CC\u0634 \u0628\u0631\u0622\u0648\u0631\u062F\u0634\u062F\u0647 \u0628\u0647 \u0627\u0632\u0627\u06CC<br>\u0647\u0631 \u0645\u062D\u06A9\u0648\u0645\u06CC\u062A \u067E\u06CC\u0634\u06CC\u0646 \u0627\u0636\u0627\u0641\u06CC</span></div></div><div class="forest-plot">${forestFigure(s.mobile)}</div>`;
   }
   var anchorDraws = [null, null, null, null, risk, construction, cox, lab, workshop2, forest];
 
@@ -6463,6 +6466,65 @@
     ready();
   }
 
+  // js/mobile.js
+  function prepareMobileFigures(slide) {
+    for (const table2 of slide.querySelectorAll("table")) {
+      if (table2.closest(".table-viewport, .lr-scroll") || table2.classList.contains("struct-table")) continue;
+      const viewport = document.createElement("div");
+      viewport.className = "table-viewport";
+      table2.before(viewport);
+      viewport.append(table2);
+    }
+    for (const svg3 of slide.querySelectorAll("svg[viewBox]")) {
+      if (svg3.closest(".mobile-figure, .katex, .chapter-print, #risk-canvas, .km-figure") || !svg3.querySelector("text")) continue;
+      const width = svg3.viewBox.baseVal.width;
+      if (width <= 520) continue;
+      const figure = document.createElement("div");
+      figure.className = "mobile-figure";
+      figure.style.setProperty("--detail-width", Math.round(width * 0.78) + "px");
+      const viewport = document.createElement("div");
+      viewport.className = "figure-viewport";
+      const button = document.createElement("button");
+      button.dataset.zoomFigure = "";
+      button.setAttribute("aria-expanded", "false");
+      button.textContent = "\u0628\u0632\u0631\u06AF\u200C\u0646\u0645\u0627\u06CC\u06CC \u0646\u0645\u0648\u062F\u0627\u0631";
+      svg3.before(figure);
+      viewport.append(svg3);
+      figure.append(viewport, button);
+    }
+    measureMobileFigures(slide);
+  }
+  function measureMobileFigures(slide) {
+    for (const el of slide.querySelectorAll(".table-viewport, .code-print, .formula-center, .prominent-math, .study-equation, .km-math > .math")) {
+      const wide = el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2;
+      el.toggleAttribute("data-pan", wide);
+      if (wide) el.tabIndex = 0;
+      else el.removeAttribute("tabindex");
+    }
+    for (const button of slide.querySelectorAll("[data-zoom-figure]")) {
+      const viewport = button.previousElementSibling;
+      const detail = parseFloat(button.parentNode.style.getPropertyValue("--detail-width"));
+      button.hidden = viewport.clientWidth >= detail;
+    }
+  }
+  function toggleFigure(button) {
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(expanded));
+    button.textContent = expanded ? "\u0646\u0645\u0627\u06CC\u0634 \u06A9\u0644 \u0646\u0645\u0648\u062F\u0627\u0631" : "\u0628\u0632\u0631\u06AF\u200C\u0646\u0645\u0627\u06CC\u06CC \u0646\u0645\u0648\u062F\u0627\u0631";
+    const viewport = button.previousElementSibling;
+    viewport.classList.toggle("enlarged", expanded);
+    if (expanded) {
+      viewport.tabIndex = 0;
+      viewport.setAttribute("role", "region");
+      viewport.setAttribute("aria-label", viewport.querySelector("svg").getAttribute("aria-label") || "\u0646\u0645\u0648\u062F\u0627\u0631 \u0628\u0632\u0631\u06AF\u200C\u0634\u062F\u0647");
+    } else {
+      viewport.removeAttribute("tabindex");
+      viewport.removeAttribute("role");
+      viewport.removeAttribute("aria-label");
+    }
+    viewport.scrollLeft = 0;
+  }
+
   // js/main.js
   var $ = (q) => document.querySelector(q);
   var params = new URLSearchParams(location.search);
@@ -6471,6 +6533,11 @@
   function initialize() {
     const embedded = params.has("preview"), inspect = params.has("inspect"), readonly = embedded || inspect;
     const slide = $("#slide"), panel = $("#panel"), stage = $("#stage");
+    const phone = matchMedia("(max-width: 760px), (max-width: 1024px) and (orientation: portrait), (max-width: 1024px) and (max-height: 600px)");
+    let mobile = !embedded && phone.matches;
+    const landscapePhone = matchMedia("(min-width: 640px) and (orientation: landscape) and (max-height: 600px)");
+    let wideCharts = mobile && landscapePhone.matches;
+    document.body.classList.toggle("mobile-reader", mobile);
     const store = readonly ? null : persistence();
     let state = fresh(), popup = null, timer = null, playing = false, sectionBegan = Date.now(), began = sectionBegan;
     const token = history.state?.channel || crypto.randomUUID?.() || String(Math.random());
@@ -6481,6 +6548,8 @@
         lang: state.preferences.language,
         ...values(state),
         playing,
+        mobile,
+        chartWidth: mobile ? wideCharts ? 740 : 510 : void 0,
         context: context(state),
         courseState: state
       };
@@ -6491,9 +6560,25 @@
     }
     function resize() {
       stage.style.setProperty("--zoom", Math.min(innerWidth / 1600, innerHeight / 900));
+      const narrow = !embedded && phone.matches;
+      $("#controls [data-go=full]").hidden = narrow && !document.fullscreenEnabled;
+      const wide = narrow && landscapePhone.matches;
+      if (mobile !== narrow || wideCharts !== wide) {
+        mobile = narrow;
+        wideCharts = wide;
+        document.body.classList.toggle("mobile-reader", mobile);
+        toolsVisible(false);
+        paint();
+      } else if (mobile) measureMobileFigures(slide);
     }
     resize();
     window.addEventListener("resize", resize);
+    document.fonts.ready.then(() => {
+      if (mobile) measureMobileFigures(slide);
+    });
+    slide.addEventListener("toggle", () => {
+      if (mobile) measureMobileFigures(slide);
+    }, true);
     function paint() {
       const d = course.byId[state.location.id], ctx = context(state), v = view2();
       slide.className = theme(d);
@@ -6508,9 +6593,15 @@
         reason: state.location.map?.reason || "",
         nextSection: state.location.map?.next ?? ""
       });
+      const heading = d.frames?.[v.step]?.title || d.title;
+      const newSlide = stage.dataset.page !== d.id || stage.dataset.heading !== heading;
+      stage.dataset.page = d.id;
+      stage.dataset.heading = heading;
       slide.innerHTML = markup(v);
+      if (mobile) prepareMobileFigures(slide);
+      if (newSlide) stage.scrollTop = 0;
       document.body.classList.toggle("still", state.preferences.reducedMotion);
-      $("#reader-status").textContent = (d.frames?.[v.step]?.title || d.title) + " \xB7 \u0627\u0633\u0644\u0627\u06CC\u062F " + fa(d.index + 1);
+      $("#reader-status").textContent = heading + " \xB7 \u0627\u0633\u0644\u0627\u06CC\u062F " + fa(d.index + 1);
       $("#return-position").hidden = !state.bookmark;
     }
     function silence() {
@@ -6543,7 +6634,7 @@
       return transition(state, { type: "JUMP_TO_SLIDE", ...l2, deliberate });
     }
     function motion(previous2) {
-      if (readonly || state.preferences.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      if (readonly || mobile || state.preferences.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches)
         return;
       const l2 = state.location;
       if (previous2.id !== l2.id) {
@@ -6585,7 +6676,7 @@
       if (next === state) return;
       const changed = JSON.stringify(previous2.location) !== JSON.stringify(next.location);
       const old = new Map(
-        changed ? markers(previous2.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
+        changed && !mobile ? markers(previous2.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
       );
       if (changed || a.type === "RESET_PROGRESS" || a.type === "RESET_EXPERIMENT") silence();
       state = next;
@@ -6603,6 +6694,7 @@
         if (state.location.id === "risk") riskUpdate(v);
         else if (state.location.id === "weibull") labUpdate(v);
         else updateControl(v);
+        if (mobile) prepareMobileFigures(slide);
       } else {
         paint();
         if (changed) {
@@ -6656,6 +6748,7 @@
         }, 250);
       }
       updateControl(view2());
+      if (mobile) prepareMobileFigures(slide);
       sync();
     }
     function openPanel(kind) {
@@ -6700,6 +6793,7 @@
     function toolsVisible(show) {
       document.body.classList.toggle("show-tools", show);
       $("#tools-toggle").setAttribute("aria-expanded", String(show));
+      $("#mobile-tools").setAttribute("aria-expanded", String(show));
     }
     function local(action) {
       const type = {
@@ -6718,7 +6812,7 @@
         return;
       }
       if (action === "full") {
-        (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch(() => openPanel("help"));
+        (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => openPanel("help"));
         return;
       }
       if (action === "present") {
@@ -6756,7 +6850,8 @@
     }
     function resizeRisk(e, box) {
       const r = box.getBoundingClientRect();
-      return Math.round(((e.clientX - r.left) * 999 / r.width - 59) * 12 / (950 - 59));
+      const width = box.querySelector("svg").viewBox.baseVal.width;
+      return Math.round(((e.clientX - r.left) * width / r.width - 59) * 12 / (width - 108));
     }
     function copy(button) {
       const code3 = [...slide.querySelectorAll(".code-line code")].map((e) => e.textContent).join("\n");
@@ -6855,10 +6950,15 @@
     document.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.id === "tools-toggle") {
+      if (b.id === "tools-toggle" || b.id === "mobile-tools") {
         toolsVisible(!document.body.classList.contains("show-tools"));
         return;
       }
+      if (mobile && document.body.classList.contains("show-tools")) {
+        if (b.closest("#more-controls")) $("#mobile-tools").focus();
+        toolsVisible(false);
+      }
+      if (b.hasAttribute("data-zoom-figure")) return toggleFigure(b);
       if (b.hasAttribute("data-copy")) return copy(b);
       if (b.dataset.action) {
         const { action: type, id, section, session, deliberate } = b.dataset;
@@ -6930,7 +7030,7 @@
         });
         return;
       }
-      if (e.target.closest("input,button,select,a,summary,.lr-scroll") && [" ", "Enter", "Home", "End", "ArrowLeft", "ArrowRight"].includes(k))
+      if (e.target.closest("input,button,select,a,summary,.lr-scroll,[data-pan],.figure-viewport") && [" ", "Enter", "Home", "End", "ArrowLeft", "ArrowRight"].includes(k))
         return;
       if (k === "Home" || k === "End") {
         e.preventDefault();

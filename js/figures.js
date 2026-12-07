@@ -100,8 +100,8 @@ export function dots(stage) {
   return svg(446, 450, points.join(""), "صد نفر در ده ردیف ده‌تایی");
 }
 const months = [0, 2, 4, 6, 8, 10, 12];
-export function riskFigure(t, count = people.length, cursor = true) {
-  const x = scale([0, 12], [59, 950]);
+export function riskFigure(t, count = people.length, cursor = true, width = 999) {
+  const x = scale([0, 12], [59, width - 49]);
   let marks = "";
   for (const month of months)
     marks += line(x(month), 57, x(month), 429, grid, 1) + label(x(month), 466, month);
@@ -121,13 +121,13 @@ export function riskFigure(t, count = people.length, cursor = true) {
     (cursor
       ? `<g transform="translate(${x(t)},38)"><path d="M-31 -20H31V10H8L0 19L-8 10H-31Z" fill="${blue}"/>${label(0, 2, "t=" + t, "middle", "cursor-label")}</g>`
       : "");
-  return svg(999, 493, marks, "خط زمان افراد و نشانگر قابل جابه‌جایی زمان", 'id="risk-figure"');
+  return svg(width, 493, marks, "خط زمان افراد و نشانگر قابل جابه‌جایی زمان", 'id="risk-figure"');
 }
-export function kmFigure(step, decimal) {
+export function kmFigure(step, decimal, width = 1376) {
   const rows = km.slice(0, step),
     row = rows.at(-1),
     time = row?.time || 0;
-  const x = scale([0, 12], [79, 1320]),
+  const x = scale([0, 12], [79, width - 56]),
     sy = scale([0, 1], [401, 213]);
   let marks = "";
   for (const t of months) marks += line(x(t), 12, x(t), 405, grid, 1) + label(x(t), 434, t);
@@ -159,10 +159,10 @@ export function kmFigure(step, decimal) {
       marks += line(x(r.time), sy(r.survival) - 8, x(r.time), sy(r.survival) + 8, muted, 3.5);
   if (row?.events) marks += circle(x(time), sy(row.survival), 7.2, red);
   if (!step) marks += circle(x(0), sy(1), 5.5, blue);
-  const lastMonth = time === months.at(-1);
+  const lastMonth = time === months.at(-1) || (width < 600 && time >= 9);
   marks += label(x(time) + (lastMonth ? -14 : 14), sy(row?.survival ?? 1) + (lastMonth ? -12 : 7),
     decimal, lastMonth ? "end" : "start", "km-estimate");
-  return svg(1376, 446, marks, `پیگیری هشت فرد و منحنی کاپلان–مایر؛ بقای برآوردی در ماه ${fa(time)} برابر با ${decimal} است.`);
+  return svg(width, 446, marks, `پیگیری هشت فرد و منحنی کاپلان–مایر؛ بقای برآوردی در ماه ${fa(time)} برابر با ${decimal} است.`);
 }
 export function weibullFigure(kind, k, lambda) {
   const hazard = kind === "hazard",
@@ -204,45 +204,48 @@ const variables = {
   paro: "آزادی مشروط",
   prio: "تعداد محکومیت‌های پیشین",
 };
-export function forestFigure() {
-  const x = d3.scaleLog().domain([0.25, 4]).range([275, 972]);
+export function forestFigure(compact = false) {
+  const x = d3.scaleLog().domain([0.25, 4]).range(compact ? [32, 478] : [275, 972]);
+  const width = compact ? 510 : 1400;
+  const first = compact ? 84 : 94, spacing = compact ? 66 : 58;
+  const bottom = compact ? 508 : 507;
   let marks = "";
   for (const t of [0.25, 0.5, 1, 2, 4]) {
     marks +=
       line(
         x(t),
-        60,
+        compact ? 55 : 60,
         x(t),
-        507,
+        bottom,
         t === 1 ? ink : grid,
         t === 1 ? 1.8 : 1,
         t === 1 ? 'stroke-dasharray="5 6"' : "",
       ) + label(x(t), 540, t);
   }
-  marks +=
+  marks += compact ? label(8, 24, "HR  [95% CI]", "start", "table-head") :
     label(144, 33, "HR  [95% CI]", "middle", "table-head") +
     label(x(1), 33, "HR = 1", "middle", "table-head") +
     label(1368, 33, "متغیر مدل", "end", "fa-label");
   fit.forEach((r, i) => {
-    const y = 94 + 58 * i,
+    const y = first + spacing * i,
       focus = r.term === "prio",
       c = focus ? blue : ink;
     if (focus)
-      marks += `<rect x="3" y="${y - 25}" width="1370" height="50" fill="${blue}" opacity=".065"/>`;
+      marks += `<rect x="3" y="${y - (compact ? 43 : 25)}" width="${compact ? 504 : 1370}" height="${compact ? 62 : 50}" fill="${blue}" opacity=".065"/>`;
     marks +=
       line(x(r.low), y, x(r.high), y, c, 3) +
       line(x(r.low), y - 7, x(r.low), y + 7, c, 2) +
       line(x(r.high), y - 7, x(r.high), y + 7, c, 2) +
       `<rect x="${x(r.hr) - 6.5}" y="${y - 6.5}" width="13" height="13" fill="${c}"/>` +
-      label(1368, y + 7, variables[r.term], "end", "var-name", `style="fill:${c}"`) +
+      label(compact ? 502 : 1368, y + (compact ? -17 : 7), variables[r.term], "end", "var-name", `style="fill:${c}"`) +
       label(
-        147,
-        y + 6,
+        compact ? 8 : 147,
+        y + (compact ? -17 : 6),
         `${r.hr.toFixed(2)}  [${r.low.toFixed(2)}, ${r.high.toFixed(2)}]`,
-        "middle",
+        compact ? "start" : "middle",
         "table-value",
         `style="fill:${c}"`,
       );
   });
-  return svg(1400, 551, marks, "هفت نسبت مخاطرهٔ تعدیل‌شده با فاصلهٔ اطمینان ۹۵ درصد");
+  return svg(width, 551, marks, "هفت نسبت مخاطرهٔ تعدیل‌شده با فاصلهٔ اطمینان ۹۵ درصد");
 }

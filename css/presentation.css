@@ -846,6 +846,9 @@ button.toc-row:hover {
   align-items: flex-end;
   justify-content: center;
 }
+#mobile-tools { display: none; }
+#more-controls { display: contents; }
+#return-position { order: -1; }
 #controls {
   display: flex;
   align-items: center;

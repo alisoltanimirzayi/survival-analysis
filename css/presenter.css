@@ -44,3 +44,11 @@ body.presenter {
   border-right: 1px solid var(--grid);
   padding-right: 22px;
 }
+@media (max-width: 700px) {
+  .presenter-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 5vw; font-size: 16px; }
+  .presenter-layout header { grid-column: 1; }
+  .presenter-layout header h1 { font-size: 24px; }
+  .presenter-layout time { font-size: 16px; }
+  .presenter-layout aside { border: 0; padding: 0; }
+  .presenter-layout aside button { min-height: 44px; }
+}

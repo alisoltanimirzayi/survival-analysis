@@ -17,6 +17,7 @@ import { command } from "./course/roadmap.js";
 import { riskUpdate, labUpdate } from "./slides.js";
 import { initPresenter } from "./presenter/presenter.js";
 import { fa, km } from "./calculations.js";
+import { prepareMobileFigures, measureMobileFigures, toggleFigure } from "./mobile.js";
 
 const $ = (q) => document.querySelector(q),
   params = new URLSearchParams(location.search);
@@ -29,6 +30,11 @@ function initialize() {
   const slide = $("#slide"),
     panel = $("#panel"),
     stage = $("#stage");
+  const phone = matchMedia("(max-width: 760px), (max-width: 1024px) and (orientation: portrait), (max-width: 1024px) and (max-height: 600px)");
+  let mobile = !embedded && phone.matches;
+  const landscapePhone = matchMedia("(min-width: 640px) and (orientation: landscape) and (max-height: 600px)");
+  let wideCharts = mobile && landscapePhone.matches;
+  document.body.classList.toggle("mobile-reader", mobile);
   const store = readonly ? null : persistence();
   let state = fresh(),
     popup = null,
@@ -44,6 +50,8 @@ function initialize() {
       lang: state.preferences.language,
       ...values(state),
       playing,
+      mobile,
+      chartWidth: mobile ? (wideCharts ? 740 : 510) : undefined,
       context: context(state),
       courseState: state,
     };
@@ -54,9 +62,21 @@ function initialize() {
   }
   function resize() {
     stage.style.setProperty("--zoom", Math.min(innerWidth / 1600, innerHeight / 900));
+    const narrow = !embedded && phone.matches;
+    $("#controls [data-go=full]").hidden = narrow && !document.fullscreenEnabled;
+    const wide = narrow && landscapePhone.matches;
+    if (mobile !== narrow || wideCharts !== wide) {
+      mobile = narrow;
+      wideCharts = wide;
+      document.body.classList.toggle("mobile-reader", mobile);
+      toolsVisible(false);
+      paint();
+    } else if (mobile) measureMobileFigures(slide);
   }
   resize();
   window.addEventListener("resize", resize);
+  document.fonts.ready.then(() => { if (mobile) measureMobileFigures(slide); });
+  slide.addEventListener("toggle", () => { if (mobile) measureMobileFigures(slide); }, true);
   function paint() {
     const d = course.byId[state.location.id],
       ctx = context(state),
@@ -73,9 +93,15 @@ function initialize() {
       reason: state.location.map?.reason || "",
       nextSection: state.location.map?.next ?? "",
     });
+    const heading = d.frames?.[v.step]?.title || d.title;
+    const newSlide = stage.dataset.page !== d.id || stage.dataset.heading !== heading;
+    stage.dataset.page = d.id;
+    stage.dataset.heading = heading;
     slide.innerHTML = markup(v);
+    if (mobile) prepareMobileFigures(slide);
+    if (newSlide) stage.scrollTop = 0;
     document.body.classList.toggle("still", state.preferences.reducedMotion);
-    $("#reader-status").textContent = (d.frames?.[v.step]?.title || d.title) + " · اسلاید " + fa(d.index + 1);
+    $("#reader-status").textContent = heading + " · اسلاید " + fa(d.index + 1);
     $("#return-position").hidden = !state.bookmark;
   }
   function silence() {
@@ -111,6 +137,7 @@ function initialize() {
   function motion(previous) {
     if (
       readonly ||
+      mobile ||
       state.preferences.reducedMotion ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     )
@@ -164,7 +191,7 @@ function initialize() {
     if (next === state) return;
     const changed = JSON.stringify(previous.location) !== JSON.stringify(next.location);
     const old = new Map(
-      changed ? markers(previous.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
+      changed && !mobile ? markers(previous.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
     );
     if (changed || a.type === "RESET_PROGRESS" || a.type === "RESET_EXPERIMENT") silence();
     state = next;
@@ -185,6 +212,7 @@ function initialize() {
       if (state.location.id === "risk") riskUpdate(v);
       else if (state.location.id === "weibull") labUpdate(v);
       else updateControl(v);
+      if (mobile) prepareMobileFigures(slide);
     } else {
       paint();
       if (changed) {
@@ -246,6 +274,7 @@ function initialize() {
       }, 250);
     }
     updateControl(view());
+    if (mobile) prepareMobileFigures(slide);
     sync();
   }
   function openPanel(kind) {
@@ -339,6 +368,7 @@ function initialize() {
   function toolsVisible(show) {
     document.body.classList.toggle("show-tools", show);
     $("#tools-toggle").setAttribute("aria-expanded", String(show));
+    $("#mobile-tools").setAttribute("aria-expanded", String(show));
   }
   function local(action) {
     const type = {
@@ -359,7 +389,7 @@ function initialize() {
     if (action === "full") {
       (document.fullscreenElement
         ? document.exitFullscreen()
-        : document.documentElement.requestFullscreen()
+        : document.documentElement.requestFullscreen?.()
       )?.catch(() => openPanel("help"));
       return;
     }
@@ -399,7 +429,8 @@ function initialize() {
   }
   function resizeRisk(e, box) {
     const r = box.getBoundingClientRect();
-    return Math.round(((((e.clientX - r.left) * 999) / r.width - 59) * 12) / (950 - 59));
+    const width = box.querySelector("svg").viewBox.baseVal.width;
+    return Math.round(((((e.clientX - r.left) * width) / r.width - 59) * 12) / (width - 108));
   }
   function copy(button) {
     const code = [...slide.querySelectorAll(".code-line code")].map((e) => e.textContent).join("\n");
@@ -500,10 +531,15 @@ function initialize() {
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.id === "tools-toggle") {
+    if (b.id === "tools-toggle" || b.id === "mobile-tools") {
       toolsVisible(!document.body.classList.contains("show-tools"));
       return;
     }
+    if (mobile && document.body.classList.contains("show-tools")) {
+      if (b.closest("#more-controls")) $("#mobile-tools").focus();
+      toolsVisible(false);
+    }
+    if (b.hasAttribute("data-zoom-figure")) return toggleFigure(b);
     if (b.hasAttribute("data-copy")) return copy(b);
     if (b.dataset.action) {
       const { action: type, id, section, session, deliberate } = b.dataset;
@@ -582,7 +618,7 @@ function initialize() {
       return;
     }
     if (
-      e.target.closest("input,button,select,a,summary,.lr-scroll") &&
+      e.target.closest("input,button,select,a,summary,.lr-scroll,[data-pan],.figure-viewport") &&
       [" ", "Enter", "Home", "End", "ArrowLeft", "ArrowRight"].includes(k)
     )
       return;

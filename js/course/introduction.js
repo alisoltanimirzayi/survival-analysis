@@ -21,7 +21,7 @@ export const resourceSlides = [
     bookTitle: "تحلیل پیشینۀ واقعه با استفاده از بستۀ آماری استتا",
     authors: "دکتر فاطمه ترابی و دکتر محمود قاضی طباطبایی",
     description: "این کتاب، منبع پیشنهادی کارگاه برای آشنایی با مفاهیم تحلیل پیشینه واقعه و اجرای روش‌های تحلیل بقا در نرم‌افزار Stata است.",
-    image: "assets/images/Event_history_tq.webp",
+    image: { file: "Event_history_tq.webp", width: 735, height: 1078 },
     notes: "این کتاب را به‌عنوان منبع پیشنهادی کارگاه معرفی می‌کنیم. علاقه‌مندان می‌توانند برای مطالعه بیشتر مفاهیم تحلیل پیشینه واقعه و تمرین روش‌های تحلیل بقا در نرم‌افزار Stata از آن استفاده کنند.",
   },
   {
@@ -36,7 +36,7 @@ export const resourceSlides = [
         edition: "Third Edition, Springer, 2012",
         category: "یادگیری مفاهیم و مبانی",
         description: "منبعی آموزشی برای یادگیری گام‌به‌گام تحلیل بقا، کاپلان–مایر، آزمون لگ‌رنک، رگرسیون کاکس و مدل‌های پارامتری.",
-        image: "assets/images/kleinbaum-klein-survival.jpg",
+        image: { file: "kleinbaum-klein-survival.jpg", width: 827, height: 1144 },
         url: "https://link.springer.com/book/10.1007/978-1-4419-6646-9",
       },
       {
@@ -45,7 +45,7 @@ export const resourceSlides = [
         edition: "Second Edition, SAGE, 2014",
         category: "کاربرد در علوم اجتماعی",
         description: "منبعی مختصر و کاربردی برای مطالعه تحلیل پیشینه واقعه، مدل‌سازی زمان وقوع رویدادهای اجتماعی و روش‌های رگرسیونی تحلیل بقا.",
-        image: "assets/images/allison-event-history.jpg",
+        image: { file: "allison-event-history.jpg", width: 560, height: 866 },
         url: "https://collegepublishing.sagepub.com/products/event-history-and-survival-analysis-2-236079",
       },
       {
@@ -54,7 +54,7 @@ export const resourceSlides = [
         edition: "Second Edition, Springer, 2003",
         category: "مطالعه تخصصی و تکمیلی",
         description: "مرجعی جامع برای مطالعه مبانی نظری تحلیل بقا، داده‌های سانسورشده و برش‌خورده، روش‌های برآورد و مدل‌سازی رگرسیونی.",
-        image: "assets/images/d.jpg",
+        image: { file: "klein-moeschberger-survival.jpg", width: 827, height: 1045 },
         url: "https://link.springer.com/book/10.1007/b97377",
       },
     ],

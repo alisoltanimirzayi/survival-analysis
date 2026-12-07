@@ -7,17 +7,33 @@ export function titlePage() {
     <h2>مطالعه آماری زمان وقوع رویدادها</h2><span>از مبانی تا مدل‌سازی آماری</span></div>`;
 }
 
-export function resourcePage(d) {
+function bookCover({ image, bookTitle, title }, mobile) {
+  const workshop = Boolean(bookTitle);
+  const widths = workshop ? [180, 336, 504] : [72, 144, 216, 448];
+  const stem = image.file.slice(0, image.file.lastIndexOf("."));
+  const original = "assets/images/" + image.file;
+  const sources = widths.map(w => `assets/images/covers/${stem}-${w}.webp ${w}w`);
+  sources.push(`${original} ${image.width}w`);
+
+  // Projection scales the 1600 × 900 stage uniformly. The phone layout uses a fixed thumbnail slot.
+  const stageWidth = (workshop ? 630 : 225) * image.width / image.height;
+  const projected = `min(${(stageWidth / 16).toFixed(3)}vw, ${(stageWidth / 9).toFixed(3)}vh)`;
+  const phone = workshop ? "min(45vw, 165px)" : "66px";
+  return `<img src="${original}" srcset="${sources.join(", ")}" sizes="${mobile ? phone : projected}"
+    width="${image.width}" height="${image.height}" decoding="async" alt="جلد کتاب ${bookTitle || title}">`;
+}
+
+export function resourcePage(d, mobile) {
   if (d.id === "workshop-resource")
     return `<article class="workshop-book">
-      <img src="${d.image}" alt="جلد کتاب ${d.bookTitle}">
+      ${bookCover(d, mobile)}
       <div class="workshop-book-copy"><h1>${d.title}</h1>
       <h2>${d.bookTitle}</h2><p class="workshop-authors">${d.authors}</p>
       <p class="workshop-imprint">علوم اجتماعی · همراه با لوح فشرده</p>
       <p class="workshop-description">${d.description}</p></div></article>`;
   return `<article class="reading-list"><header><h1>${d.title}</h1><p>${d.subtitle}</p></header>
     <div class="reading-columns">${d.books.map(book => `<section class="reading-book">
-      <a class="reading-cover" href="${book.url}" target="_blank" rel="noopener noreferrer"><img src="${book.image}" alt="جلد کتاب ${book.title}"></a>
+      <a class="reading-cover" href="${book.url}" target="_blank" rel="noopener noreferrer">${bookCover(book, mobile)}</a>
       <h2>${book.category}</h2><div class="reading-citation" lang="en" dir="ltr">
       <h3>${book.title}</h3><p>${book.authors}</p><p>${book.edition}</p></div>
       <p class="reading-description">${book.description}</p></section>`).join("")}</div></article>`;

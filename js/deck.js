@@ -1109,7 +1109,7 @@
       bookTitle: "\u062A\u062D\u0644\u06CC\u0644 \u067E\u06CC\u0634\u06CC\u0646\u06C0 \u0648\u0627\u0642\u0639\u0647 \u0628\u0627 \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u0627\u0632 \u0628\u0633\u062A\u06C0 \u0622\u0645\u0627\u0631\u06CC \u0627\u0633\u062A\u062A\u0627",
       authors: "\u062F\u06A9\u062A\u0631 \u0641\u0627\u0637\u0645\u0647 \u062A\u0631\u0627\u0628\u06CC \u0648 \u062F\u06A9\u062A\u0631 \u0645\u062D\u0645\u0648\u062F \u0642\u0627\u0636\u06CC \u0637\u0628\u0627\u0637\u0628\u0627\u06CC\u06CC",
       description: "\u0627\u06CC\u0646 \u06A9\u062A\u0627\u0628\u060C \u0645\u0646\u0628\u0639 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u06A9\u0627\u0631\u06AF\u0627\u0647 \u0628\u0631\u0627\u06CC \u0622\u0634\u0646\u0627\u06CC\u06CC \u0628\u0627 \u0645\u0641\u0627\u0647\u06CC\u0645 \u062A\u062D\u0644\u06CC\u0644 \u067E\u06CC\u0634\u06CC\u0646\u0647 \u0648\u0627\u0642\u0639\u0647 \u0648 \u0627\u062C\u0631\u0627\u06CC \u0631\u0648\u0634\u200C\u0647\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627 \u062F\u0631 \u0646\u0631\u0645\u200C\u0627\u0641\u0632\u0627\u0631 Stata \u0627\u0633\u062A.",
-      image: "assets/images/Event_history_tq.webp",
+      image: { file: "Event_history_tq.webp", width: 735, height: 1078 },
       notes: "\u0627\u06CC\u0646 \u06A9\u062A\u0627\u0628 \u0631\u0627 \u0628\u0647\u200C\u0639\u0646\u0648\u0627\u0646 \u0645\u0646\u0628\u0639 \u067E\u06CC\u0634\u0646\u0647\u0627\u062F\u06CC \u06A9\u0627\u0631\u06AF\u0627\u0647 \u0645\u0639\u0631\u0641\u06CC \u0645\u06CC\u200C\u06A9\u0646\u06CC\u0645. \u0639\u0644\u0627\u0642\u0647\u200C\u0645\u0646\u062F\u0627\u0646 \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u0646\u062F \u0628\u0631\u0627\u06CC \u0645\u0637\u0627\u0644\u0639\u0647 \u0628\u06CC\u0634\u062A\u0631 \u0645\u0641\u0627\u0647\u06CC\u0645 \u062A\u062D\u0644\u06CC\u0644 \u067E\u06CC\u0634\u06CC\u0646\u0647 \u0648\u0627\u0642\u0639\u0647 \u0648 \u062A\u0645\u0631\u06CC\u0646 \u0631\u0648\u0634\u200C\u0647\u0627\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627 \u062F\u0631 \u0646\u0631\u0645\u200C\u0627\u0641\u0632\u0627\u0631 Stata \u0627\u0632 \u0622\u0646 \u0627\u0633\u062A\u0641\u0627\u062F\u0647 \u06A9\u0646\u0646\u062F."
     },
     {
@@ -1127,7 +1127,7 @@
           edition: "Third Edition, Springer, 2012",
           category: "\u06CC\u0627\u062F\u06AF\u06CC\u0631\u06CC \u0645\u0641\u0627\u0647\u06CC\u0645 \u0648 \u0645\u0628\u0627\u0646\u06CC",
           description: "\u0645\u0646\u0628\u0639\u06CC \u0622\u0645\u0648\u0632\u0634\u06CC \u0628\u0631\u0627\u06CC \u06CC\u0627\u062F\u06AF\u06CC\u0631\u06CC \u06AF\u0627\u0645\u200C\u0628\u0647\u200C\u06AF\u0627\u0645 \u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627\u060C \u06A9\u0627\u067E\u0644\u0627\u0646\u2013\u0645\u0627\u06CC\u0631\u060C \u0622\u0632\u0645\u0648\u0646 \u0644\u06AF\u200C\u0631\u0646\u06A9\u060C \u0631\u06AF\u0631\u0633\u06CC\u0648\u0646 \u06A9\u0627\u06A9\u0633 \u0648 \u0645\u062F\u0644\u200C\u0647\u0627\u06CC \u067E\u0627\u0631\u0627\u0645\u062A\u0631\u06CC.",
-          image: "assets/images/kleinbaum-klein-survival.jpg",
+          image: { file: "kleinbaum-klein-survival.jpg", width: 827, height: 1144 },
           url: "https://link.springer.com/book/10.1007/978-1-4419-6646-9"
         },
         {
@@ -1136,7 +1136,7 @@
           edition: "Second Edition, SAGE, 2014",
           category: "\u06A9\u0627\u0631\u0628\u0631\u062F \u062F\u0631 \u0639\u0644\u0648\u0645 \u0627\u062C\u062A\u0645\u0627\u0639\u06CC",
           description: "\u0645\u0646\u0628\u0639\u06CC \u0645\u062E\u062A\u0635\u0631 \u0648 \u06A9\u0627\u0631\u0628\u0631\u062F\u06CC \u0628\u0631\u0627\u06CC \u0645\u0637\u0627\u0644\u0639\u0647 \u062A\u062D\u0644\u06CC\u0644 \u067E\u06CC\u0634\u06CC\u0646\u0647 \u0648\u0627\u0642\u0639\u0647\u060C \u0645\u062F\u0644\u200C\u0633\u0627\u0632\u06CC \u0632\u0645\u0627\u0646 \u0648\u0642\u0648\u0639 \u0631\u0648\u06CC\u062F\u0627\u062F\u0647\u0627\u06CC \u0627\u062C\u062A\u0645\u0627\u0639\u06CC \u0648 \u0631\u0648\u0634\u200C\u0647\u0627\u06CC \u0631\u06AF\u0631\u0633\u06CC\u0648\u0646\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627.",
-          image: "assets/images/allison-event-history.jpg",
+          image: { file: "allison-event-history.jpg", width: 560, height: 866 },
           url: "https://collegepublishing.sagepub.com/products/event-history-and-survival-analysis-2-236079"
         },
         {
@@ -1145,7 +1145,7 @@
           edition: "Second Edition, Springer, 2003",
           category: "\u0645\u0637\u0627\u0644\u0639\u0647 \u062A\u062E\u0635\u0635\u06CC \u0648 \u062A\u06A9\u0645\u06CC\u0644\u06CC",
           description: "\u0645\u0631\u062C\u0639\u06CC \u062C\u0627\u0645\u0639 \u0628\u0631\u0627\u06CC \u0645\u0637\u0627\u0644\u0639\u0647 \u0645\u0628\u0627\u0646\u06CC \u0646\u0638\u0631\u06CC \u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627\u060C \u062F\u0627\u062F\u0647\u200C\u0647\u0627\u06CC \u0633\u0627\u0646\u0633\u0648\u0631\u0634\u062F\u0647 \u0648 \u0628\u0631\u0634\u200C\u062E\u0648\u0631\u062F\u0647\u060C \u0631\u0648\u0634\u200C\u0647\u0627\u06CC \u0628\u0631\u0622\u0648\u0631\u062F \u0648 \u0645\u062F\u0644\u200C\u0633\u0627\u0632\u06CC \u0631\u06AF\u0631\u0633\u06CC\u0648\u0646\u06CC.",
-          image: "assets/images/d.jpg",
+          image: { file: "klein-moeschberger-survival.jpg", width: 827, height: 1045 },
           url: "https://link.springer.com/book/10.1007/b97377"
         }
       ]
@@ -2773,17 +2773,30 @@
     <div class="title-block"><p>\u062F\u0648\u0631\u0647 \u0622\u0645\u0648\u0632\u0634\u06CC \u062F\u0648 \u062C\u0644\u0633\u0647\u200C\u0627\u06CC</p><h1>\u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627</h1>
     <h2>\u0645\u0637\u0627\u0644\u0639\u0647 \u0622\u0645\u0627\u0631\u06CC \u0632\u0645\u0627\u0646 \u0648\u0642\u0648\u0639 \u0631\u0648\u06CC\u062F\u0627\u062F\u0647\u0627</h2><span>\u0627\u0632 \u0645\u0628\u0627\u0646\u06CC \u062A\u0627 \u0645\u062F\u0644\u200C\u0633\u0627\u0632\u06CC \u0622\u0645\u0627\u0631\u06CC</span></div>`;
   }
-  function resourcePage(d) {
+  function bookCover({ image, bookTitle, title }, mobile) {
+    const workshop3 = Boolean(bookTitle);
+    const widths = workshop3 ? [180, 336, 504] : [72, 144, 216, 448];
+    const stem = image.file.slice(0, image.file.lastIndexOf("."));
+    const original = "assets/images/" + image.file;
+    const sources2 = widths.map((w) => `assets/images/covers/${stem}-${w}.webp ${w}w`);
+    sources2.push(`${original} ${image.width}w`);
+    const stageWidth = (workshop3 ? 630 : 225) * image.width / image.height;
+    const projected = `min(${(stageWidth / 16).toFixed(3)}vw, ${(stageWidth / 9).toFixed(3)}vh)`;
+    const phone = workshop3 ? "min(45vw, 165px)" : "66px";
+    return `<img src="${original}" srcset="${sources2.join(", ")}" sizes="${mobile ? phone : projected}"
+    width="${image.width}" height="${image.height}" decoding="async" alt="\u062C\u0644\u062F \u06A9\u062A\u0627\u0628 ${bookTitle || title}">`;
+  }
+  function resourcePage(d, mobile) {
     if (d.id === "workshop-resource")
       return `<article class="workshop-book">
-      <img src="${d.image}" alt="\u062C\u0644\u062F \u06A9\u062A\u0627\u0628 ${d.bookTitle}">
+      ${bookCover(d, mobile)}
       <div class="workshop-book-copy"><h1>${d.title}</h1>
       <h2>${d.bookTitle}</h2><p class="workshop-authors">${d.authors}</p>
       <p class="workshop-imprint">\u0639\u0644\u0648\u0645 \u0627\u062C\u062A\u0645\u0627\u0639\u06CC \xB7 \u0647\u0645\u0631\u0627\u0647 \u0628\u0627 \u0644\u0648\u062D \u0641\u0634\u0631\u062F\u0647</p>
       <p class="workshop-description">${d.description}</p></div></article>`;
     return `<article class="reading-list"><header><h1>${d.title}</h1><p>${d.subtitle}</p></header>
     <div class="reading-columns">${d.books.map((book) => `<section class="reading-book">
-      <a class="reading-cover" href="${book.url}" target="_blank" rel="noopener noreferrer"><img src="${book.image}" alt="\u062C\u0644\u062F \u06A9\u062A\u0627\u0628 ${book.title}"></a>
+      <a class="reading-cover" href="${book.url}" target="_blank" rel="noopener noreferrer">${bookCover(book, mobile)}</a>
       <h2>${book.category}</h2><div class="reading-citation" lang="en" dir="ltr">
       <h3>${book.title}</h3><p>${book.authors}</p><p>${book.edition}</p></div>
       <p class="reading-description">${book.description}</p></section>`).join("")}</div></article>`;
@@ -6323,7 +6336,7 @@
     if (d.frames) return lessonPage(d, s) + (d.id === "session-1-summary" ? firstSessionActions() : "");
     if (d.kind === "structure") return observationPage(d, s.step);
     if (d.kind === "cover") return titlePage();
-    if (d.kind === "resource") return resourcePage(d);
+    if (d.kind === "resource") return resourcePage(d, s.mobile);
     if (d.kind === "lecture") return lecturePage(d, s);
     if (d.kind === "roadmap") return roadmap2(s.courseState);
     if (["summary", "review", "break"].includes(d.kind)) return boundary2(d);

@@ -193,7 +193,7 @@ function renderBody(d, s) {
   if (d.frames) return lessonPage(d,s) + (d.id==="session-1-summary" ? firstSessionActions() : "");
   if (d.kind === "structure") return observationPage(d, s.step);
   if (d.kind === "cover") return titlePage();
-  if (d.kind === "resource") return resourcePage(d);
+  if (d.kind === "resource") return resourcePage(d, s.mobile);
   if (d.kind === "lecture") return lecturePage(d,s);
   if (d.kind === "roadmap") return roadmap(s.courseState);
   if (["summary", "review", "break"].includes(d.kind)) return boundary(d);

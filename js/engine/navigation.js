@@ -133,7 +133,10 @@ function after(s) {
       next = sec.items.find((x) => x.index > d.index && !x.optional);
     return next ? move(s, page(next.id)) : endSection(s, d.section);
   }
-  if (d.id === "cover") return move(s, map("initial", 0, 1));
+  if (d.index < course.introduction.length) {
+    const next = course.introduction[d.index + 1];
+    return move(s, next ? page(next.id) : map("initial", 0, 1));
+  }
   if (d.kind === "break") return move(s, page(sections[d.session === 1 ? 2 : 6].first));
   if (d.kind === "review") return move(s, map("session-start", 0, 5));
   if (d.kind === "summary")

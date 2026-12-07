@@ -7,6 +7,22 @@ export function titlePage() {
     <h2>مطالعه آماری زمان وقوع رویدادها</h2><span>از مبانی تا مدل‌سازی آماری</span></div>`;
 }
 
+export function resourcePage(d) {
+  if (d.id === "workshop-resource")
+    return `<article class="workshop-book">
+      <img src="${d.image}" alt="جلد کتاب ${d.bookTitle}">
+      <div class="workshop-book-copy"><h1>${d.title}</h1>
+      <h2>${d.bookTitle}</h2><p class="workshop-authors">${d.authors}</p>
+      <p class="workshop-imprint">علوم اجتماعی · همراه با لوح فشرده</p>
+      <p class="workshop-description">${d.description}</p></div></article>`;
+  return `<article class="reading-list"><header><h1>${d.title}</h1><p>${d.subtitle}</p></header>
+    <div class="reading-columns">${d.books.map(book => `<section class="reading-book">
+      <a class="reading-cover" href="${book.url}" target="_blank" rel="noopener noreferrer"><img src="${book.image}" alt="جلد کتاب ${book.title}"></a>
+      <h2>${book.category}</h2><div class="reading-citation" lang="en" dir="ltr">
+      <h3>${book.title}</h3><p>${book.authors}</p><p>${book.edition}</p></div>
+      <p class="reading-description">${book.description}</p></section>`).join("")}</div></article>`;
+}
+
 function table(columns, rows, hiddenColumn = -1) {
   return `<table class="lecture-table"><thead><tr>${columns.map((c, i) => '<th scope="col">' + (i === hiddenColumn ? "" : c) + "</th>").join("")}</tr></thead>
     <tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((v, i) => "<td>" + (i + 1 === hiddenColumn ? "" : v) + "</td>").join("")}</tr>`).join("")}</tbody></table>`;

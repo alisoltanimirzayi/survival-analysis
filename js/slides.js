@@ -37,10 +37,12 @@ function construction(s) {
   const r = km[s.step - 1] || { time: 0, risk: 8, events: 0, before: 1, survival: 1 };
   const description = !s.step ? "آغاز پیگیری" : r.events ? fa(r.events) + " رویداد" : "یک سانسور";
   const factor = r.events ? `\\left(1-\\frac{${r.events}}{${r.risk}}\\right)` : "1";
+  const decimal = s.step ? String(Number(r.survival.toFixed(5))) : "1.0";
+  const relation = Math.abs(r.survival - Number(decimal)) < 1e-12 ? "=" : "\\approx";
   const formula = !s.step
-    ? "\\widehat S(0)=1"
-    : `\\widehat S(${r.time})=${exactEstimate(r.before)}\\times ${factor}=${exactEstimate(r.survival)}`;
-  return `<h1 class="teaching-title">منحنی بقا فقط با وقوع رویداد افت می‌کند</h1><div class="km-figure">${kmFigure(s.step)}</div><div class="km-math"><div class="km-status"><b>ماه ${fa(r.time)}</b><span>${description}　/　${fa(r.risk)} نفر در معرض خطر</span></div>${math(formula)}</div>`;
+    ? `\\widehat S(0)=${decimal}`
+    : `\\widehat S(${r.time})=${exactEstimate(r.before)}\\times ${factor}=${exactEstimate(r.survival)}${relation} ${decimal}`;
+  return `<h1 class="teaching-title">منحنی بقا فقط با وقوع رویداد افت می‌کند</h1><div class="km-figure">${kmFigure(s.step, decimal)}</div><div class="km-math"><div class="km-status"><b>ماه ${fa(r.time)}</b><span>${description}　/　${fa(r.risk)} نفر در معرض خطر</span></div>${math(formula)}</div>`;
 }
 function cox(s) {
   return `<h1 class="teaching-title">مخاطرهٔ فرد در مدل کاکس چگونه تعیین می‌شود؟</h1><div class="equation stage-${s.step}" dir="ltr"><div class="lhs">${math("h(t\\mid X) =")}</div><div class="term baseline">${math("h_0(t)")}<div class="under"><b>مخاطرهٔ پایه</b><span>نرخ رویداد در زمان <bdi>t</bdi> برای <bdi>X = 0</bdi></span></div></div><div class="multiply">×</div><div class="term relative">${math("\\exp(X\\beta)")}<div class="under"><b>ضریب مخاطرهٔ نسبی</b><span>اثر ضربی متغیرهای توضیحی</span></div></div></div>`;

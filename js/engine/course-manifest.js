@@ -161,8 +161,8 @@ function decorate(raw, section, session) {
 function boundary(id, title, kind, session, minutes, notes) {
   return { ...decorate({ id, title, kind, notes, maxStep: 0 }, 0, session), minutes };
 }
-const introduction = [decorate(intro[0], 0, 1)];
-const roadmap = decorate(intro[1], 0, 1);
+const introduction = intro.slice(0, -1).map(d => decorate(d, 0, 1));
+const roadmap = decorate(intro.at(-1), 0, 1);
 const synthesis = { ...decorate(ending, 0, 2), minutes: 2 };
 const sections = units.map((rows, i) => {
   const n = i + 1,

@@ -1,5 +1,5 @@
 import { concepts, estimation, workshop } from "./first-session.js";
-import { cover, contents, firstSection } from "./introduction.js";
+import { cover, contents, resourceSlides, firstSection } from "./introduction.js";
 // The instructor owns the pace. Each question has a reversible answer reveal.
 function entry(id, title, kind, notes, details = {}) {
   return { id, title, kind, notes, maxStep: 0, ...details };
@@ -20,7 +20,7 @@ const Chap = (id, title, question) =>
     "پرسش آغاز بخش را مطرح کنید. پاسخ را در پایان بخش با کمک فراگیران دوباره صورت‌بندی کنید.",
     { question },
   );
-export const intro = [cover, contents];
+export const intro = [cover, ...resourceSlides, contents];
 export const units = [firstSection, concepts, estimation, workshop];
 units.push(
   [

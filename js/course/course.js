@@ -1,5 +1,5 @@
 import { course, ordinal as sectionName, examples } from "../engine/course-manifest.js";
-import { titlePage, lecturePage } from "./intro-plates.js";
+import { titlePage, lecturePage, resourcePage } from "./intro-plates.js";
 import { observationPage } from "./observation.js";
 import { roadmap, boundary, firstSessionActions } from "./roadmap.js";
 import { studyViews, studyPage, refreshStudy } from "./hazard-lesson.js";
@@ -193,6 +193,7 @@ function renderBody(d, s) {
   if (d.frames) return lessonPage(d,s) + (d.id==="session-1-summary" ? firstSessionActions() : "");
   if (d.kind === "structure") return observationPage(d, s.step);
   if (d.kind === "cover") return titlePage();
+  if (d.kind === "resource") return resourcePage(d);
   if (d.kind === "lecture") return lecturePage(d,s);
   if (d.kind === "roadmap") return roadmap(s.courseState);
   if (["summary", "review", "break"].includes(d.kind)) return boundary(d);

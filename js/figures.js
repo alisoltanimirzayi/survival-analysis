@@ -123,7 +123,7 @@ export function riskFigure(t, count = people.length, cursor = true) {
       : "");
   return svg(999, 493, marks, "خط زمان افراد و نشانگر قابل جابه‌جایی زمان", 'id="risk-figure"');
 }
-export function kmFigure(step) {
+export function kmFigure(step, decimal) {
   const rows = km.slice(0, step),
     row = rows.at(-1),
     time = row?.time || 0;
@@ -159,7 +159,10 @@ export function kmFigure(step) {
       marks += line(x(r.time), sy(r.survival) - 8, x(r.time), sy(r.survival) + 8, muted, 3.5);
   if (row?.events) marks += circle(x(time), sy(row.survival), 7.2, red);
   if (!step) marks += circle(x(0), sy(1), 5.5, blue);
-  return svg(1376, 446, marks, "پیگیری هشت فرد و منحنی کاپلان–مایر با مقیاس زمانی مشترک");
+  const lastMonth = time === months.at(-1);
+  marks += label(x(time) + (lastMonth ? -14 : 14), sy(row?.survival ?? 1) + (lastMonth ? -12 : 7),
+    decimal, lastMonth ? "end" : "start", "km-estimate");
+  return svg(1376, 446, marks, `پیگیری هشت فرد و منحنی کاپلان–مایر؛ بقای برآوردی در ماه ${fa(time)} برابر با ${decimal} است.`);
 }
 export function weibullFigure(kind, k, lambda) {
   const hazard = kind === "hazard",

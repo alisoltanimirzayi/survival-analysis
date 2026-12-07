@@ -48,6 +48,43 @@
   left: 240px;
   border-width: 84px;
 }
+.workshop-book, .reading-list {
+  position: absolute;
+  inset: 122px 96px 102px;
+}
+.workshop-book {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 86px;
+  direction: ltr;
+  align-items: center;
+}
+.workshop-book img {
+  display: block;
+  width: auto;
+  height: 630px;
+  justify-self: center;
+}
+.workshop-book-copy { direction: rtl; }
+.workshop-book-copy h1 { font-size: 35px; color: var(--blue); margin-bottom: 42px; }
+.workshop-book-copy h2 { font-size: 62px; line-height: 1.4; font-weight: 810; text-wrap: balance; }
+.workshop-authors { margin-top: 21px; font-size: 32px; }
+.workshop-imprint { margin-top: 8px; color: var(--muted); font-size: 24px; }
+.workshop-description { margin-top: 39px; padding-top: 23px; border-top: 1px solid var(--ink); font-size: 30px; line-height: 1.7; }
+.reading-list header { margin-bottom: 15px; }
+.reading-list h1 { font-size: 52px; line-height: 1.35; }
+.reading-list header p { font-size: 25px; color: var(--muted); margin-top: 4px; }
+.reading-columns { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 48px; direction: rtl; }
+.reading-book { display: grid; grid-template-rows: 225px auto auto 1fr; align-content: start; }
+.reading-cover { display: block; width: fit-content; justify-self: center; }
+.reading-cover img { height: 225px; width: auto; display: block; }
+.reading-cover:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.reading-book h2 { font-size: 28px; line-height: 1.4; color: var(--blue); border-top: 1px solid var(--ink); margin-top: 17px; padding-top: 10px; }
+.reading-citation { font-family: var(--latin); text-align: left; margin-top: 12px; }
+.reading-citation h3 { font-size: 25px; line-height: 1.2; min-height: 2.4em; font-weight: 670; margin: 0 0 7px; text-wrap: balance; }
+.reading-citation p { font-size: 21px; line-height: 1.45; }
+.reading-citation p:last-child { color: var(--muted); font-size: 20px; }
+.reading-description { font-size: 23px; line-height: 1.55; margin-top: 14px; }
 #slide[data-id="ch1"] .chapter-copy {
   top: 245px;
   width: 880px;

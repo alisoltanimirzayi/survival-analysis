@@ -456,6 +456,14 @@ button.toc-row:hover {
   left: 96px;
   right: 96px;
 }
+.km-figure .km-estimate {
+  fill: var(--blue);
+  font: 600 24px var(--mono);
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
 .km-math {
   position: absolute;
   left: 96px;

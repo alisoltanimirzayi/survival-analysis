@@ -272,7 +272,7 @@ const formalTerms = {
   truncation: "Delayed Entry",
   informative: "Independent Censoring",
   survival: "Survival Function",
-  distribution: "Cumulative Distribution Function",
+  distribution: "Distribution Function",
   hazard: "Hazard Function",
   accumulation: "Cumulative Hazard",
 };
@@ -378,7 +378,7 @@ const view = {
           "احتمال اینکه فرد تا این زمان هنوز شغلی نیافته باشد چقدر است؟",
         ],
         [
-          "تابع توزیع تجمعی",
+          "تابع توزیع",
           "احتمال اینکه فرد تا این زمان نخستین شغلش را یافته باشد چقدر است؟",
         ],
         [
@@ -449,7 +449,7 @@ const view = {
           pct(baseline.S(6)),
         ],
         [
-          "تابع توزیع تجمعی",
+          "تابع توزیع",
           math("F(t)"),
           "احتمال یافتن نخستین شغل تا پایان این ماه",
           pct(baseline.F(6)),

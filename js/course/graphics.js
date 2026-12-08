@@ -411,7 +411,7 @@ export const graphics = {
       guides: [{ t: r.time, v: nelson[j][1] }],
     });
     return twin(
-      ["مخاطرهٔ تجمعی", hazard + calc("\\widehat H(t)=\\sum d_j/n_j")],
+      ["میزان مخاطره تجمعی", hazard + calc("\\widehat H(t)=\\sum d_j/n_j")],
       ["تابع بقا", survival + calc("\\widehat S(t)=\\prod(1-d_j/n_j)")],
     );
   },

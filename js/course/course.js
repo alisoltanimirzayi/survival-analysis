@@ -235,7 +235,7 @@ export function source(d) {
 const workshopTasks = {
   "rossi-cohort":"پرسش‌ها و طرح مطالعه", setup:"کنترل داده", "rossi-inspection":"کنترل داده", "survival-setup":"تعریف پیامد",
   "pooled-code":"بقای کل نمونه", "pooled-curve":"بقای کل نمونه", "km-code":"مقایسهٔ بقا", "km-real":"مقایسهٔ بقا", "at-risk-rossi":"مقایسهٔ بقا",
-  "na-code":"مخاطرهٔ تجمعی", "na-real":"مخاطرهٔ تجمعی", "test-code":"شواهد آزمون", "test-result":"شواهد آزمون", "work1-report":"گزارش پژوهش"
+  "na-code":"میزان مخاطره تجمعی", "na-real":"میزان مخاطره تجمعی", "test-code":"شواهد آزمون", "test-result":"شواهد آزمون", "work1-report":"گزارش پژوهش"
 };
 export function markup(s) {
   const d = slides[s.index],

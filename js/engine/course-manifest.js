@@ -41,8 +41,7 @@ const dependencies = {
   "outline-observation": ["same-duration"],
   observation: ["same-duration"],
   censoring: ["observation"],
-  inclusion: ["censoring"],
-  truncation: ["inclusion"],
+  truncation: ["censoring"],
   informative: ["observation","truncation"],
   "outline-risk": ["informative"],
   records: ["same-duration","outline-risk"],
@@ -121,7 +120,7 @@ const anchorTitles = {
 };
 const transitions = [
   "داده‌های تحلیل بقا چگونه سازمان‌دهی می‌شوند و چگونه می‌توان از اطلاعات کامل و ناتمام آن‌ها استفاده کرد؟",
-  "چگونه می‌توان بقا و مخاطره تجمعی را برآورد کرد و منحنی‌های بقا را میان گروه‌ها مقایسه کرد؟",
+  "چگونه می‌توان بقا و میزان مخاطره تجمعی را برآورد کرد و منحنی‌های بقا را میان گروه‌ها مقایسه کرد؟",
   "این برآوردها و مقایسهٔ گروه‌ها را چگونه در یک مطالعهٔ واقعی بازتولید کنیم؟",
   "اگر دو گروه از نظر سن و سابقه متفاوت باشند، مقایسهٔ خام را چگونه تکمیل کنیم؟",
   "اگر شکل توزیع زمان را نیز مشخص کنیم، دربارهٔ مدت انتظار چه می‌آموزیم؟",
@@ -278,6 +277,7 @@ export const course = { introduction, roadmap, sessions, sections, synthesis, sl
 
 // Old semantic links land on the reveal that now teaches the same object.
 const mergedPages = {
+ inclusion:["truncation",0],
  "research-records":["concept-outline",0], "event-status":["same-duration",1],
  swimmer:["records",1], "instant-rate":["hazard-ratio",1], "hazard-window":["hazard",3],
  "conditional-interval":["hazard-ratio",0],

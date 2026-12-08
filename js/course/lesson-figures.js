@@ -261,15 +261,15 @@ const visual = {
       ["کمیت", "در جامعه", "برآورد از نمونه"],
       [
         ["تابع بقا", inline("S(t)"), inline("\\widehat S(t)")],
-        ["مخاطرهٔ تجمعی", inline("H(t)"), inline("\\widehat H(t)")],
+        ["میزان مخاطره تجمعی", inline("H(t)"), inline("\\widehat H(t)")],
       ],
     ) + note("برای برآورد این توابع، آیا باید از ابتدا توزیع مشخصی برای زمان وقوع رویداد انتخاب کنیم؟"),
   exponentialFamily: () => exponentialFamily() +
     calc(String.raw`S(t)=e^{-\lambda t},\qquad \lambda>0`) +
-    note("λ نرخ یافتن شغل را تعیین می‌کند. در مثال بخش قبل مقدار آن ۰٫۱ بر ماه بود."),
+    note("λ میزان یافتن شغل را تعیین می‌کند. در مثال بخش قبل مقدار آن ۰٫۱ بر ماه بود."),
   distributionChoice: () => twin(
     ["پارامتری · خانوادهٔ نمایی را انتخاب می‌کنیم", exponentialFamily(true) +
-      note("منحنی‌های فرضی با سه نرخ متفاوت. در مطالعه، نرخ را از داده‌ها برآورد می‌کنیم.")],
+      note("منحنی‌های فرضی با سه میزان متفاوت. در مطالعه، میزان را از داده‌ها برآورد می‌کنیم.")],
     ["ناپارامتری · خانوادهٔ توزیع را از پیش تعیین نمی‌کنیم", seriesChart("survival", {width:660,height:280,unit:"مدت بیکاری (ماه)"}) +
       note("پیش‌نمایش کاپلان–مایر با پنج رویداد و سه سانسور. در اسلایدهای بعد این منحنی را می‌سازیم.")],
   ),
@@ -342,10 +342,10 @@ const visual = {
       seriesChart(col, { ...short, series: [step(emp(rows, col), "")], guides: [{ t: r.time, v: r[col] }] }),
     ];
     return (
-      twin(current("survival", "برآورد بقا"), current("cumulative", "برآورد مخاطرهٔ تجمعی")) +
+      twin(current("survival", "برآورد بقا"), current("cumulative", "برآورد میزان مخاطره تجمعی")) +
       ledger(
         [r],
-        ["ماه", "حاضر", "رویداد", "سانسور", "عامل بقا", "بقا", "افزایش مخاطره", "مخاطرهٔ تجمعی"],
+        ["ماه", "حاضر", "رویداد", "سانسور", "عامل بقا", "بقا", "افزایش مخاطره", "میزان مخاطره تجمعی"],
         ["time", "risk", "events", "censored", "factor", "survival", "increment", "cumulative"],
       )
     );
@@ -353,7 +353,7 @@ const visual = {
   parallel: () =>
     twin(
       ["احتمال ادامهٔ بیکاری", seriesChart("survival", { ...short, guides: [{ t: 6, v: at(6).survival }] })],
-      ["مخاطرهٔ تجمعی", seriesChart("cumulative", { ...short, guides: [{ t: 6, v: at(6).cumulative }] })],
+      ["میزان مخاطره تجمعی", seriesChart("cumulative", { ...short, guides: [{ t: 6, v: at(6).cumulative }] })],
     ),
   grouped: () =>
     sheet(
@@ -488,7 +488,7 @@ const visual = {
     questions([
       ["کل نمونه", "بقا در هفته‌های ۲۶ و ۵۲ چقدر است؟"],
       ["دو گروه مالی", "منحنی‌های بقا چه تفاوتی دارند؟"],
-      ["مخاطرهٔ تجمعی", "مخاطره در هر گروه چگونه انباشته می‌شود؟"],
+      ["میزان مخاطره تجمعی", "مخاطره در هر گروه چگونه انباشته می‌شود؟"],
       ["شواهد آماری", "اختلاف منحنی‌ها با فرض برابری چقدر سازگار است؟"],
     ]),
   rawRossi: () => rawTable() + calc("\\mathrm{week}\\mapsto Y_i\\qquad\\mathrm{arrest}\\mapsto\\delta_i"),
@@ -520,7 +520,7 @@ const visual = {
   groupRead: () => rosChart(1) + reportTable(),
   groupRisk: () => rosChart(1) + groupTable(),
   groupDual: () =>
-    twin(["احتمال بدون بازداشت ماندن", rosChart(1, short)], ["مخاطرهٔ تجمعی بازداشت", rosChart(2, short)]),
+    twin(["احتمال بدون بازداشت ماندن", rosChart(1, short)], ["میزان مخاطره تجمعی بازداشت", rosChart(2, short)]),
   testOutput: () =>
     calc("\\chi^2=" + analysis.logrank.stat.toFixed(5) + "\\qquad df=1") +
     calc("p=" + analysis.logrank.p.toFixed(6)),

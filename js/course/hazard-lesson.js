@@ -299,7 +299,7 @@ const view = {
     ),
   boundsPlot: () =>
     split(
-      block("زمان‌های ممکن برای نخستین شغل", boundLines()),
+      block("دورهٔ مطالعه و زمان‌های ممکن برای نخستین شغل", boundLines()),
       block(
         "آنچه تاریخچهٔ اشتغال نشان می‌دهد",
         sheet(
@@ -307,15 +307,15 @@ const view = {
           [
             [
               "راست <small>Right Censoring</small>",
-              "تا ماه ۱۲ هنوز هیچ شغلی ثبت نشده است. " + math("T>12"),
+              "در پایان مطالعه (ماه ۱۲)، فرد هنوز شغلی نیافته است. " + math("T>12"),
             ],
             [
               "چپ <small>Left Censoring</small>",
-              "تا ماه ۳ نخستین شغل رخ داده است. " + math("T\\le3"),
+              "در مصاحبهٔ آغاز مطالعه (ماه ۳)، فرد قبلاً شغل یافته است. " + math("0<T\\le3"),
             ],
             [
               "فاصله‌ای <small>Interval Censoring</small>",
-              "نخستین شغل بین دو بررسی رخ داده است. " + math("3<T\\le6"),
+              "در ماه ۳ هنوز بیکار بود و تا بررسی ماه ۶ شغل یافت. " + math("3<T\\le6"),
             ],
           ],
         ) +
@@ -566,22 +566,34 @@ const view = {
   eventLedger: ledger,
 };
 function boundLines() {
-  const a = 44,
-    scale = 42,
-    x = (t) => a + t * scale;
+  const x = month => 44 + 42 * month;
+  const start = 3, end = 12, limit = 14;
   const rows = [
-    [12, 14, false, false],
-    [0, 3, true, true],
-    [3, 6, false, true],
+    { label: "راست", from: end, to: limit, continues: true },
+    { label: "چپ", from: 0, to: start },
+    { label: "فاصله‌ای", from: start, to: 6 },
   ];
-  return `<svg viewBox="0 0 775 295" role="img" aria-label="ناحیهٔ آبی زمان‌های ممکن نخستین شغل را نشان می‌دهد">${rows
-    .map(([l, r, closed, end], i) => {
-      const y = 55 + i * 72;
-      return `<text x="745" y="${y + 6}" text-anchor="end" direction="ltr" class="bound-label">${["راست", "چپ", "فاصله‌ای"][i]}</text><path d="M${x(0)} ${y}H${x(14)}" stroke="var(--grid)"/><path d="M${x(l)} ${y}H${x(r)}" stroke="var(--blue)" stroke-width="7"/><circle cx="${x(l)}" cy="${y}" r="6" fill="${closed ? "var(--blue)" : "var(--paper)"}" stroke="var(--blue)" stroke-width="2"/>${end ? `<circle cx="${x(r)}" cy="${y}" r="6" fill="var(--blue)"/>` : `<path d="M${x(r) - 10} ${y - 8}l12 8 -12 8" stroke="var(--blue)" fill="none" stroke-width="3"/>`}`;
-    })
-    .join(
-      "",
-    )}${[0, 3, 6, 12].map((t) => `<text x="${x(t)}" y="251" text-anchor="middle">${fa(t)}</text>`).join("")}<text x="340" y="286" text-anchor="middle">ماه از آغاز بیکاری</text></svg>`;
+  const bands = rows.map(({ label, from, to, continues }, i) => {
+    const y = 82 + 61 * i;
+    const endpoint = continues
+      ? `<path d="M${x(to) - 10} ${y - 8}l12 8 -12 8" stroke="var(--blue)" fill="none" stroke-width="3"/>`
+      : `<circle cx="${x(to)}" cy="${y}" r="6" fill="var(--blue)"/>`;
+    return `<text x="745" y="${y + 6}" text-anchor="end" class="bound-label">${label}</text>
+      <path d="M${x(0)} ${y}H${x(limit)}" stroke="var(--grid)"/>
+      <path d="M${x(from)} ${y}H${x(to)}" stroke="var(--blue)" stroke-width="7"/>
+      <circle cx="${x(from)}" cy="${y}" r="6" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>${endpoint}`;
+  }).join("");
+  const ticks = [0, start, 6, end].map(t => `<path d="M${x(t)} 229v6" stroke="var(--muted)"/>
+    <text x="${x(t)}" y="258" text-anchor="middle">${fa(t)}</text>`).join("");
+  return `<svg viewBox="0 0 775 295" role="img" aria-label="ماه صفر آغاز بیکاری است. مطالعه از ماه ۳ تا ماه ۱۲ طول می‌کشد. زمان نخستین شغل برای سانسور راست پس از ماه ۱۲، برای سانسور چپ تا ماه ۳، و برای سانسور فاصله‌ای پس از ماه ۳ تا ماه ۶ است.">
+    <rect x="${x(start)}" y="43" width="${x(end) - x(start)}" height="186" fill="var(--blue-tint)"/>
+    <path d="M${x(start)} 229V43H${x(end)}V229" fill="none" stroke="var(--muted)" stroke-dasharray="4 5"/>
+    <path d="M${x(start)} 52V43H${x(end)}V52" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <g direction="rtl" text-anchor="middle"><text x="${x(start)}" y="29">آغاز مطالعه</text>
+      <text x="${x((start + end) / 2)}" y="29" class="bound-label">${fa(end - start)} ماه پیگیری</text>
+      <text x="${x(end)}" y="29">پایان مطالعه</text></g>
+    ${bands}<path d="M${x(0)} 229H${x(limit)}" stroke="var(--muted)"/>${ticks}
+    <text x="${x(limit / 2)}" y="289" text-anchor="middle">ماه از آغاز بیکاری</text></svg>`;
 }
 function studyPage(d, s) {
   const f = d.frames[s.step];

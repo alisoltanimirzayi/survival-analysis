@@ -1,5 +1,5 @@
 import { course, resolveLessonLocation } from "./course-manifest.js";
-import { fresh, experiments, experimentOwner, VERSION } from "./navigation.js";
+import { fresh, experiments, experimentOwner, VERSION, locationAvailable, initialMap } from "./navigation.js";
 const { byId } = course;
 export const storageKey = "survival-analysis:course:v" + VERSION;
 const own = (o, k) => o && Object.hasOwn(o, k);
@@ -49,8 +49,9 @@ export function cleanLocation(l, depth = 0, migration) {
   const reason = m.reason;
   if (!Number.isInteger(section) || section < 0 || section > 8) return null;
   if (reason === "manual") {
-    const resume = cleanPoint(m.resume, depth + 1, migration);
-    if (!resume || resume.location.id === "contents") return null;
+    const resumeLocation = cleanLocation(m.resume?.location, depth + 1, migration);
+    if (!resumeLocation || resumeLocation.id === "contents") return null;
+    const resume = { location: resumeLocation, values: cleanValues(resumeLocation.id, m.resume.values) };
     return {
       id: "contents",
       step: 0,
@@ -73,7 +74,7 @@ export function cleanLocation(l, depth = 0, migration) {
 }
 export function cleanPoint(p, depth = 0, migration) {
   const location = cleanLocation(p?.location, depth, migration);
-  return location ? { location, values: cleanValues(location.id, p.values) } : null;
+  return location && locationAvailable(location) ? { location, values: cleanValues(location.id, p.values) } : null;
 }
 export function cleanSnapshot(p, migration) {
   const point = cleanPoint(p, 0, migration);
@@ -105,7 +106,7 @@ export function validate(raw) {
   const l = cleanLocation(raw.location, 0, migration);
   if (!l) return null;
   const s = fresh();
-  s.location = l;
+  s.location = locationAvailable(l) ? l : { id: "contents", step: 0, map: initialMap() };
   s.bookmark = cleanPoint(raw.bookmark, 0, migration);
   s.history = Array.isArray(raw.history)
     ? raw.history.slice(-256).map(p=>cleanSnapshot(p,migration)).filter(Boolean)

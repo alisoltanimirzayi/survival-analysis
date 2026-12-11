@@ -2,6 +2,16 @@ import { course } from "./course-manifest.js";
 
 const { byId, sections, sessions } = course;
 export const VERSION = 2;
+export const sessionTwoOpen = globalThis.courseSettings?.sessionTwoOpen ?? (typeof document === "undefined");
+
+export function locationAvailable({ id, map }) {
+  if (sessionTwoOpen) return true;
+  if (byId[id]?.session === 2) return false;
+  if (id !== "contents" || !map) return true;
+  return sections[map.section - 1]?.session !== 2 &&
+    map.reason !== "session-start" && map.reason !== "course-end" &&
+    byId[map.resume?.location?.id]?.session !== 2;
+}
 const modelControls = { clock: [6,0,12], rate: [0.6,0.25,1.25], pattern: [0,-1,1] };
 const entryControls = {entryTime:[5,0,12]};
 export const experimentOwner = id => (["hazard-patterns","accumulation"].includes(id) ? "links" : id);
@@ -101,6 +111,7 @@ function resume(s, point) {
   };
 }
 function move(s, l, { remember = false, history = true } = {}) {
+  if (!locationAvailable(l)) l = { id: "contents", step: 0, map: initialMap() };
   if (same(s.location, l)) return s;
   const result = { ...s, location: l };
   const sec = byId[l.id].section;
@@ -148,6 +159,8 @@ export function continuation(s) {
   if (!m) return null;
   if (m.reason === "manual") return { type: "RESUME_PRESENTATION", label: "ادامه ارائه" };
   if (m.reason === "course-end") return { type: "OPEN_CONCLUSION", label: "جمع‌بندی دوره" };
+  if (m.reason === "session-end" && !sessionTwoOpen)
+    return { type: "SESSION_CLOSED", label: "مطالب جلسهٔ دوم در جلسهٔ آینده باز می‌شود" };
   if (m.reason === "session-end") return { type: "START_SESSION", session: 2, label: "آغاز جلسه دوم" };
   if (m.reason === "section-end" && [2, 6].includes(m.section))
     return {
@@ -218,7 +231,7 @@ export function transition(s, a) {
         ? endSection(record(s), d.section)
         : s;
     case "SKIP_SECTION": {
-      if (!sec) return s;
+      if (!sec || (!sessionTwoOpen && sec.session === 2)) return s;
       let r = { ...s, progress: { ...s.progress, skipped: { ...s.progress.skipped, [sec.n]: true } } };
       return endSection(r, sec.n);
     }

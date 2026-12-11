@@ -2088,6 +2088,13 @@
   // js/engine/navigation.js
   var { byId: byId2, sections: sections2, sessions: sessions2 } = course;
   var VERSION = 2;
+  var sessionTwoOpen = globalThis.courseSettings?.sessionTwoOpen ?? typeof document === "undefined";
+  function locationAvailable({ id, map: map2 }) {
+    if (sessionTwoOpen) return true;
+    if (byId2[id]?.session === 2) return false;
+    if (id !== "contents" || !map2) return true;
+    return sections2[map2.section - 1]?.session !== 2 && map2.reason !== "session-start" && map2.reason !== "course-end" && byId2[map2.resume?.location?.id]?.session !== 2;
+  }
   var modelControls = { clock: [6, 0, 12], rate: [0.6, 0.25, 1.25], pattern: [0, -1, 1] };
   var entryControls = { entryTime: [5, 0, 12] };
   var experimentOwner = (id) => ["hazard-patterns", "accumulation"].includes(id) ? "links" : id;
@@ -2104,6 +2111,7 @@
     aft: { tr: [1.5, 0.5, 2] },
     mixture: { simTime: [0, 0, 18] }
   };
+  var initialMap = () => ({ reason: "initial", section: 0, next: 1 });
   var page3 = (id, step2 = 0) => ({ id, step: step2 });
   var map = (reason, section, next, resume2 = null) => ({
     id: "contents",
@@ -2184,6 +2192,7 @@
     };
   }
   function move(s, l, { remember = false, history: history3 = true } = {}) {
+    if (!locationAvailable(l)) l = { id: "contents", step: 0, map: initialMap() };
     if (same(s.location, l)) return s;
     const result = { ...s, location: l };
     const sec = byId2[l.id].section;
@@ -2229,6 +2238,8 @@
     if (!m) return null;
     if (m.reason === "manual") return { type: "RESUME_PRESENTATION", label: "\u0627\u062F\u0627\u0645\u0647 \u0627\u0631\u0627\u0626\u0647" };
     if (m.reason === "course-end") return { type: "OPEN_CONCLUSION", label: "\u062C\u0645\u0639\u200C\u0628\u0646\u062F\u06CC \u062F\u0648\u0631\u0647" };
+    if (m.reason === "session-end" && !sessionTwoOpen)
+      return { type: "SESSION_CLOSED", label: "\u0645\u0637\u0627\u0644\u0628 \u062C\u0644\u0633\u0647\u0654 \u062F\u0648\u0645 \u062F\u0631 \u062C\u0644\u0633\u0647\u0654 \u0622\u06CC\u0646\u062F\u0647 \u0628\u0627\u0632 \u0645\u06CC\u200C\u0634\u0648\u062F" };
     if (m.reason === "session-end") return { type: "START_SESSION", session: 2, label: "\u0622\u063A\u0627\u0632 \u062C\u0644\u0633\u0647 \u062F\u0648\u0645" };
     if (m.reason === "section-end" && [2, 6].includes(m.section))
       return {
@@ -2289,7 +2300,7 @@
       case "COMPLETE_SECTION":
         return d.section && d.id === sections2[d.section - 1].last && l.step === d.maxStep ? endSection(record(s), d.section) : s;
       case "SKIP_SECTION": {
-        if (!sec) return s;
+        if (!sec || !sessionTwoOpen && sec.session === 2) return s;
         let r = { ...s, progress: { ...s.progress, skipped: { ...s.progress.skipped, [sec.n]: true } } };
         return endSection(r, sec.n);
       }
@@ -2378,8 +2389,9 @@
     const reason = m.reason;
     if (!Number.isInteger(section) || section < 0 || section > 8) return null;
     if (reason === "manual") {
-      const resume2 = cleanPoint(m.resume, depth + 1, migration);
-      if (!resume2 || resume2.location.id === "contents") return null;
+      const resumeLocation = cleanLocation(m.resume?.location, depth + 1, migration);
+      if (!resumeLocation || resumeLocation.id === "contents") return null;
+      const resume2 = { location: resumeLocation, values: cleanValues(resumeLocation.id, m.resume.values) };
       return {
         id: "contents",
         step: 0,
@@ -2400,7 +2412,7 @@
   }
   function cleanPoint(p, depth = 0, migration) {
     const location2 = cleanLocation(p?.location, depth, migration);
-    return location2 ? { location: location2, values: cleanValues(location2.id, p.values) } : null;
+    return location2 && locationAvailable(location2) ? { location: location2, values: cleanValues(location2.id, p.values) } : null;
   }
   function cleanSnapshot(p, migration) {
     const point = cleanPoint(p, 0, migration);
@@ -2445,7 +2457,7 @@
     const l = cleanLocation(raw2.location, 0, migration);
     if (!l) return null;
     const s = fresh();
-    s.location = l;
+    s.location = locationAvailable(l) ? l : { id: "contents", step: 0, map: initialMap() };
     s.bookmark = cleanPoint(raw2.bookmark, 0, migration);
     s.history = Array.isArray(raw2.history) ? raw2.history.slice(-256).map((p) => cleanSnapshot(p, migration)).filter(Boolean) : [];
     for (const [id, d] of Object.entries(byId3)) {
@@ -5086,13 +5098,14 @@
 
   // js/course/roadmap.js
   function command(type, label2, params2 = {}, cls = "") {
-    return '<button class="' + cls + '" data-action="' + type + '" ' + Object.entries(params2).map(([k, v]) => "data-" + k + '="' + v + '"').join(" ") + ">" + label2 + "</button>";
+    const locked = !sessionTwoOpen && (params2.session === 2 || course.sections[params2.section - 1]?.session === 2 || course.byId[params2.id]?.session === 2);
+    return "<button " + (locked ? "disabled " : "") + 'class="' + cls + '" data-action="' + type + '" ' + Object.entries(params2).map(([k, v]) => "data-" + k + '="' + v + '"').join(" ") + ">" + label2 + "</button>";
   }
   function roadmap2(s) {
     const m = s.location.map, action = continuation(s), active = m.reason === "manual" ? m.section : m.next;
     const column = (session) => '<section class="session"><div class="session-header"><h2>' + session.title + "</h2><span>" + fa(session.minutes) + " \u062F\u0642\u06CC\u0642\u0647 \xB7 \u062A\u0646\u0641\u0633 " + fa(session.pause.minutes) + " \u062F\u0642\u06CC\u0642\u0647 \u067E\u0633 \u0627\u0632 \u0628\u062E\u0634 " + ordinal[session.sections[1].n] + "</span></div>" + session.sections.map((sec) => {
-      const status = sectionStatus(s, sec.n), selected = active === sec.n;
-      return '<button class="toc-row ' + (selected ? "current " : "") + (status === "complete" ? "completed" : "") + '" data-action="OPEN_SECTION" data-section="' + sec.n + '" data-deliberate="1" data-status="' + status + '"><b class="section-num">' + fa(sec.n).padStart(2, "\u06F0") + '</b><span class="row-title"><span class="map-name">' + sec.title + '</span><span class="map-description">' + sec.description + "</span></span><small>" + fa(sec.minutes) + " \u062F\u0642\u06CC\u0642\u0647<em>" + statuses[status] + "</em></small></button>";
+      const status = sectionStatus(s, sec.n), locked = !sessionTwoOpen && sec.session === 2, selected = !locked && active === sec.n;
+      return "<button " + (locked ? "disabled " : "") + 'class="toc-row ' + (selected ? "current " : "") + (status === "complete" ? "completed" : "") + '" data-action="OPEN_SECTION" data-section="' + sec.n + '" data-deliberate="1" data-status="' + status + '"><b class="section-num">' + fa(sec.n).padStart(2, "\u06F0") + '</b><span class="row-title"><span class="map-name">' + sec.title + '</span><span class="map-description">' + sec.description + "</span></span><small>" + fa(sec.minutes) + " \u062F\u0642\u06CC\u0642\u0647<em>" + (locked ? "\u062C\u0644\u0633\u0647\u0654 \u0622\u06CC\u0646\u062F\u0647" : statuses[status]) + "</em></small></button>";
     }).join("") + "</section>";
     let context2 = "";
     if (m.reason === "manual") {
@@ -5107,12 +5120,12 @@
       context2 = "\u067E\u0627\u06CC\u0627\u0646 \u062C\u0644\u0633\u0647\u0654 \u062F\u0648\u0645 \xB7 \u062C\u0645\u0639\u200C\u0628\u0646\u062F\u06CC \u0628\u0631\u0627\u06CC \u0647\u0645\u0647\u0654 \u0645\u0633\u06CC\u0631\u0647\u0627\u06CC \u062A\u062F\u0631\u06CC\u0633 \u062F\u0631 \u062F\u0633\u062A\u0631\u0633 \u0627\u0633\u062A";
     if (m.reason === "initial") context2 = "\u0627\u0632 \u0632\u0645\u0627\u0646 \u0645\u0634\u0627\u0647\u062F\u0647 \u062A\u0627 \u062A\u062D\u0644\u06CC\u0644 \u0648 \u067E\u06CC\u0634\u200C\u0628\u06CC\u0646\u06CC";
     const secondary = m.reason === "manual" && m.section ? command("RESTART_SECTION", "\u0634\u0631\u0648\u0639 \u062F\u0648\u0628\u0627\u0631\u0647\u0654 \u0628\u062E\u0634 " + ordinal[m.section], { section: m.section }) : m.reason === "session-end" ? command("JUMP_TO_SLIDE", "\u0645\u0631\u0648\u0631 \u0645\u0637\u0627\u0644\u0628 \u062C\u0644\u0633\u0647 \u0627\u0648\u0644", { id: "session-1-summary" }) : "";
-    return '<div class="toc-title"><h1>\u0633\u0627\u062E\u062A\u0627\u0631 \u062F\u0648\u0631\u0647</h1><p>' + context2 + '</p></div><div class="sessions">' + course.sessions.map(column).join("") + '</div><div class="map-actions">' + command(
+    return '<div class="toc-title"><h1>\u0633\u0627\u062E\u062A\u0627\u0631 \u062F\u0648\u0631\u0647</h1><p>' + context2 + '</p></div><div class="sessions">' + course.sessions.map(column).join("") + '</div><div class="map-actions">' + (action.type === "SESSION_CLOSED" ? '<span class="session-release-note">' + action.label + "</span>" : command(
       action.type,
       action.label,
       action.section ? { section: action.section } : action.session ? { session: action.session } : {},
       "principal"
-    ) + secondary + "</div>";
+    )) + secondary + "</div>";
   }
   function boundary2(d) {
     const session = course.sessions[d.session - 1];
@@ -6366,6 +6379,13 @@
     "test-result": "\u0634\u0648\u0627\u0647\u062F \u0622\u0632\u0645\u0648\u0646",
     "work1-report": "\u06AF\u0632\u0627\u0631\u0634 \u067E\u0698\u0648\u0647\u0634"
   };
+  function workshopDownload(lang) {
+    const ext = { Stata: "do", Python: "py", R: "R" }[lang];
+    if (sessionTwoOpen || lang === "Stata")
+      return '<a download href="workshops/rossi.' + ext + '">' + (sessionTwoOpen ? "\u06A9\u062F \u06A9\u0627\u0645\u0644" : "\u06A9\u062F \u06A9\u0627\u0631\u06AF\u0627\u0647 \u0627\u0648\u0644") + "</a>";
+    const script = course.sessions[0].sections.flatMap((section) => section.items).filter((slide) => slide.kind === "code").map((slide) => slide.code[lang].join("\n")).join("\n\n") + "\n";
+    return '<a download="rossi-session-1.' + ext + '" href="data:text/plain;charset=utf-8,' + encodeURIComponent(script) + '">\u06A9\u062F \u06A9\u0627\u0631\u06AF\u0627\u0647 \u0627\u0648\u0644</a>';
+  }
   function markup(s) {
     const d = slides2[s.index], ctx = s.context, session = course.sessions[ctx.session - 1], section = course.sections[ctx.section - 1];
     const rubric = [
@@ -6375,7 +6395,7 @@
     const edition = d.frames?.[s.step]?.sourceLabel ?? (d.exampleId ? examples[d.exampleId] : d.kind === "roadmap" ? "\u0628\u0631\u0646\u0627\u0645\u0647\u0654 \u062A\u062F\u0631\u06CC\u0633" : d.optional ? "\u0645\u0637\u0627\u0644\u0639\u0647\u0654 \u062A\u06A9\u0645\u06CC\u0644\u06CC" : section?.title || "\u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627");
     const info = d.kind === "chapter" ? section.title + " \xB7 " + fa(section.minutes) + " \u062F\u0642\u06CC\u0642\u0647" : d.maxStep ? "\u06AF\u0627\u0645 " + fa(s.step + 1) + " \u0627\u0632 " + fa(d.maxStep + 1) : d.optional ? "\u0645\u0637\u0627\u0644\u0639\u0647\u0654 \u062A\u06A9\u0645\u06CC\u0644\u06CC" : d.kind === "roadmap" ? "\u062F\u0648 \u062C\u0644\u0633\u0647\u3000/\u3000\u0647\u0634\u062A \u0628\u062E\u0634" : d.kind === "break" ? "\u0627\u062F\u0627\u0645\u0647 \u0628\u0627 \u0641\u0631\u0645\u0627\u0646 \u0645\u062F\u0631\u0633" : section?.title || "\u062A\u062D\u0644\u06CC\u0644 \u0628\u0642\u0627";
     const workshop3 = d.kind === "code" || d.kind === "workshop";
-    const resources = d.id === "risk" ? '<button class="risk-reset" data-go="reset">\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06CC \u0646\u0634\u0627\u0646\u06AF\u0631</button>' : workshop3 ? '<div class="code-resources"><button data-copy>\u06A9\u067E\u06CC \u06A9\u062F</button><a download href="workshops/rossi.' + { Stata: "do", Python: "py", R: "R" }[s.lang] + '">\u06A9\u062F \u06A9\u0627\u0645\u0644</a><a download href="data/rossi.csv">\u062F\u0627\u062F\u0647\u0654 \u0631\u064F\u0633\u06CC</a><span>\u0646\u062A\u0627\u06CC\u062C \u0627\u0632 \u067E\u06CC\u0634 \u0645\u062D\u0627\u0633\u0628\u0647 \u0634\u062F\u0647\u200C\u0627\u0646\u062F</span></div>' : "";
+    const resources = d.id === "risk" ? '<button class="risk-reset" data-go="reset">\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06CC \u0646\u0634\u0627\u0646\u06AF\u0631</button>' : workshop3 ? '<div class="code-resources"><button data-copy>\u06A9\u067E\u06CC \u06A9\u062F</button>' + workshopDownload(s.lang) + '<a download href="data/rossi.csv">\u062F\u0627\u062F\u0647\u0654 \u0631\u064F\u0633\u06CC</a><span>\u0646\u062A\u0627\u06CC\u062C \u0627\u0632 \u067E\u06CC\u0634 \u0645\u062D\u0627\u0633\u0628\u0647 \u0634\u062F\u0647\u200C\u0627\u0646\u062F</span></div>' : "";
     const extra = d.kind === "chapter" ? section.items.find((x) => x.optional) : null;
     const reading = extra ? '<button class="' + (d.kind === "chapter" ? "chapter-extra" : "structure-reading") + '" data-action="JUMP_TO_SLIDE" data-id="' + extra.id + '">\u0645\u0637\u0627\u0644\u0639\u0647\u0654 \u062A\u06A9\u0645\u06CC\u0644\u06CC \xB7 ' + extra.readingTitle + "</button>" : "";
     return top({ edition, rubric }) + renderBody(d, s) + resources + reading + foot(s.index, workshopTasks[d.id] ? workshopTasks[d.id] + (d.maxStep ? " \xB7 " + info : "") : info, slides2.length);
@@ -6403,7 +6423,8 @@
       $2("#talk-stage").textContent = "\u0627\u0633\u0644\u0627\u06CC\u062F " + fa2(d.index + 1) + " \u0627\u0632 " + fa2(course.slides.length) + " \xB7 \u06AF\u0627\u0645 " + fa2(s.location.step + 1) + " \u0627\u0632 " + fa2(d.maxStep + 1);
       $2("#talk-time").textContent = (ctx.section ? "\u0628\u062E\u0634 " + ordinal[ctx.section] + " \xB7 " + fa2(course.sections[ctx.section - 1].minutes) + " \u062F\u0642\u06CC\u0642\u0647" : "\u062C\u0644\u0633\u0647\u0654 " + ordinal[ctx.session]) + " \xB7 \u0627\u06CC\u0646 \u0635\u0641\u062D\u0647 " + fa2(d.minutes) + " \u062F\u0642\u06CC\u0642\u0647";
       $2("#talk-progress").textContent = fa2(course.sections.filter((x) => sectionStatus(s, x.n) === "complete").length) + " \u0628\u062E\u0634 \u0627\u0632 \u0647\u0634\u062A \u0628\u062E\u0634 \u062A\u06A9\u0645\u06CC\u0644 \u0634\u062F\u0647";
-      $2("#next-label").textContent = next === s ? "\u067E\u0627\u06CC\u0627\u0646 \u062F\u0648\u0631\u0647" : next.location.id === s.location.id ? "\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u06AF\u0627\u0645 \u0628\u0639\u062F" : "\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u0627\u0633\u0644\u0627\u06CC\u062F \u0628\u0639\u062F";
+      $2('[data-action="NEXT_STEP"]').disabled = next === s;
+      $2("#next-label").textContent = next === s ? sessionTwoOpen ? "\u067E\u0627\u06CC\u0627\u0646 \u062F\u0648\u0631\u0647" : "\u067E\u0627\u06CC\u0627\u0646 \u062C\u0644\u0633\u0647\u0654 \u0627\u0648\u0644" : next.location.id === s.location.id ? "\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u06AF\u0627\u0645 \u0628\u0639\u062F" : "\u067E\u06CC\u0634\u200C\u0646\u0645\u0627\u06CC\u0634 \u0627\u0633\u0644\u0627\u06CC\u062F \u0628\u0639\u062F";
       $2("#later").style.visibility = next === s ? "hidden" : "visible";
       for (const [id, st] of [
         ["#now", s],
@@ -6594,6 +6615,7 @@
       if (newSlide) stage.scrollTop = 0;
       document.body.classList.toggle("still", state.preferences.reducedMotion);
       $("#reader-status").textContent = heading + " \xB7 \u0627\u0633\u0644\u0627\u06CC\u062F " + fa(d.index + 1);
+      $("#controls [data-go=next]").disabled = !sessionTwoOpen && state.location.map?.reason === "session-end";
       $("#return-position").hidden = !state.bookmark;
     }
     function silence() {
@@ -7026,7 +7048,7 @@
         return;
       if (k === "Home" || k === "End") {
         e.preventDefault();
-        dispatch({ type: "JUMP_TO_SLIDE", id: k === "Home" ? "cover" : "conclusion" });
+        dispatch({ type: "JUMP_TO_SLIDE", id: k === "Home" ? "cover" : sessionTwoOpen ? "conclusion" : course.sessions[0].summary.id });
         return;
       }
       if (k.toLowerCase() === "c") {

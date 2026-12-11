@@ -1,4 +1,5 @@
 import { course, ordinal as sectionName, examples } from "../engine/course-manifest.js";
+import { sessionTwoOpen } from "../engine/navigation.js";
 import { titlePage, lecturePage, resourcePage } from "./intro-plates.js";
 import { observationPage } from "./observation.js";
 import { roadmap, boundary, firstSessionActions } from "./roadmap.js";
@@ -237,6 +238,17 @@ const workshopTasks = {
   "pooled-code":"بقای کل نمونه", "pooled-curve":"بقای کل نمونه", "km-code":"مقایسهٔ بقا", "km-real":"مقایسهٔ بقا", "at-risk-rossi":"مقایسهٔ بقا",
   "na-code":"میزان مخاطره تجمعی", "na-real":"میزان مخاطره تجمعی", "test-code":"شواهد آزمون", "test-result":"شواهد آزمون", "work1-report":"گزارش پژوهش"
 };
+function workshopDownload(lang) {
+  const ext = { Stata: "do", Python: "py", R: "R" }[lang];
+  if (sessionTwoOpen || lang === "Stata")
+    return '<a download href="workshops/rossi.' + ext + '">' + (sessionTwoOpen ? "کد کامل" : "کد کارگاه اول") + '</a>';
+
+  const script = course.sessions[0].sections.flatMap(section => section.items)
+    .filter(slide => slide.kind === "code")
+    .map(slide => slide.code[lang].join("\n")).join("\n\n") + "\n";
+  return '<a download="rossi-session-1.' + ext + '" href="data:text/plain;charset=utf-8,' +
+    encodeURIComponent(script) + '">کد کارگاه اول</a>';
+}
 export function markup(s) {
   const d = slides[s.index],
     ctx = s.context,
@@ -276,9 +288,8 @@ export function markup(s) {
     d.id === "risk"
       ? '<button class="risk-reset" data-go="reset">بازنشانی نشانگر</button>'
       : workshop
-        ? '<div class="code-resources"><button data-copy>کپی کد</button><a download href="workshops/rossi.' +
-          { Stata: "do", Python: "py", R: "R" }[s.lang] +
-          '">کد کامل</a><a download href="data/rossi.csv">دادهٔ رُسی</a><span>نتایج از پیش محاسبه شده‌اند</span></div>'
+        ? '<div class="code-resources"><button data-copy>کپی کد</button>' +
+          workshopDownload(s.lang) + '<a download href="data/rossi.csv">دادهٔ رُسی</a><span>نتایج از پیش محاسبه شده‌اند</span></div>'
         : "";
   const extra = d.kind === "chapter" ? section.items.find((x) => x.optional) : null;
   const reading = extra

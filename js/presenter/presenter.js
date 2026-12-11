@@ -1,6 +1,6 @@
 import { speakerNotes } from "../course/introduction.js";
 import { course, ordinal } from "../engine/course-manifest.js";
-import { context, sectionStatus, transition } from "../engine/navigation.js";
+import { context, sectionStatus, transition, sessionTwoOpen } from "../engine/navigation.js";
 import { validate } from "../engine/persistence.js";
 const fa = (n) => n.toLocaleString("fa-IR");
 export function initPresenter() {
@@ -45,9 +45,10 @@ export function initPresenter() {
     $("#talk-progress").textContent =
       fa(course.sections.filter((x) => sectionStatus(s, x.n) === "complete").length) +
       " بخش از هشت بخش تکمیل شده";
+    $('[data-action="NEXT_STEP"]').disabled = next === s;
     $("#next-label").textContent =
       next === s
-        ? "پایان دوره"
+        ? (sessionTwoOpen ? "پایان دوره" : "پایان جلسهٔ اول")
         : next.location.id === s.location.id
           ? "پیش‌نمایش گام بعد"
           : "پیش‌نمایش اسلاید بعد";

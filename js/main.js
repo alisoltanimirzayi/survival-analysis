@@ -4,6 +4,7 @@ import {
   transition,
   context,
   sectionStatus,
+  sessionTwoOpen,
   statuses,
   snapshot,
   values,
@@ -102,6 +103,7 @@ function initialize() {
     if (newSlide) stage.scrollTop = 0;
     document.body.classList.toggle("still", state.preferences.reducedMotion);
     $("#reader-status").textContent = heading + " · اسلاید " + fa(d.index + 1);
+    $("#controls [data-go=next]").disabled = !sessionTwoOpen && state.location.map?.reason === "session-end";
     $("#return-position").hidden = !state.bookmark;
   }
   function silence() {
@@ -624,7 +626,7 @@ function initialize() {
       return;
     if (k === "Home" || k === "End") {
       e.preventDefault();
-      dispatch({ type: "JUMP_TO_SLIDE", id: k === "Home" ? "cover" : "conclusion" });
+      dispatch({ type: "JUMP_TO_SLIDE", id: k === "Home" ? "cover" : sessionTwoOpen ? "conclusion" : course.sessions[0].summary.id });
       return;
     }
     if (k.toLowerCase() === "c") {

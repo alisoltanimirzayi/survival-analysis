@@ -1,9 +1,11 @@
 import { course, ordinal } from "../engine/course-manifest.js";
-import { continuation, sectionStatus, statuses } from "../engine/navigation.js";
+import { continuation, sectionStatus, statuses, sessionTwoOpen } from "../engine/navigation.js";
 import { fa } from "../calculations.js";
 export function command(type, label, params = {}, cls = "") {
+  const locked = !sessionTwoOpen && (params.session === 2 ||
+    course.sections[params.section - 1]?.session === 2 || course.byId[params.id]?.session === 2);
   return (
-    '<button class="' +
+    '<button ' + (locked ? 'disabled ' : '') + 'class="' +
     cls +
     '" data-action="' +
     type +
@@ -33,9 +35,10 @@ export function roadmap(s) {
     session.sections
       .map((sec) => {
         const status = sectionStatus(s, sec.n),
-          selected = active === sec.n;
+          locked = !sessionTwoOpen && sec.session === 2,
+          selected = !locked && active === sec.n;
         return (
-          '<button class="toc-row ' +
+          '<button ' + (locked ? 'disabled ' : '') + 'class="toc-row ' +
           (selected ? "current " : "") +
           (status === "complete" ? "completed" : "") +
           '" data-action="OPEN_SECTION" data-section="' +
@@ -49,7 +52,7 @@ export function roadmap(s) {
           "</span><small>" +
           fa(sec.minutes) +
           " دقیقه<em>" +
-          statuses[status] +
+          (locked ? "جلسهٔ آینده" : statuses[status]) +
           "</em></small></button>"
         );
       })
@@ -83,12 +86,12 @@ export function roadmap(s) {
     '</p></div><div class="sessions">' +
     course.sessions.map(column).join("") +
     '</div><div class="map-actions">' +
-    command(
+    (action.type === "SESSION_CLOSED" ? '<span class="session-release-note">' + action.label + '</span>' : command(
       action.type,
       action.label,
       action.section ? { section: action.section } : action.session ? { session: action.session } : {},
       "principal",
-    ) +
+    )) +
     secondary +
     "</div>"
   );

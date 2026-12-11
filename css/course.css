@@ -552,6 +552,12 @@
 .toc-row {
   height: 94px;
 }
+.session-release-note { color: var(--muted); font-size: 1.15em; }
+#slide button:disabled, #panel button:disabled, #controls button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+button.toc-row:disabled:hover { background: transparent; }
 .toc-row em {
   display: block;
   font: 400 16px var(--fa);

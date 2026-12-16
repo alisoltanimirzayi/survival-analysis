@@ -1,0 +1,1134 @@
+/* Section 5 editorial design — scoped to the rebuilt curriculum only. */
+#slide.cox-rebuilt {
+  --s5-accent: #2547e8;
+  --s5-soft: #e5e9ff;
+}
+#slide.cox-rebuilt .s5-page {
+  position: absolute;
+  inset: 106px 94px 92px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 22px;
+  direction: rtl;
+}
+.s5-header {
+  min-width: 0;
+}
+.s5-kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 600;
+}
+.s5-kicker bdi {
+  font: 500 17px var(--mono);
+  letter-spacing: 0.05em;
+}
+.s5-progress {
+  display: flex;
+  gap: 6px;
+  max-width: 330px;
+  margin: 9px 0 15px;
+}
+.s5-progress i {
+  height: 4px;
+  flex: 1;
+  background: var(--grid);
+}
+.s5-progress i.seen {
+  background: var(--blue);
+}
+.s5-header h1 {
+  font-size: 51px;
+  line-height: 1.35;
+  max-width: 1380px;
+  letter-spacing: -0.03em;
+}
+.s5-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 54px;
+  align-items: center;
+  min-height: 0;
+}
+.s5-evidence {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+.s5-copy {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  border-top: 3px solid var(--blue);
+  padding-top: 24px;
+  min-width: 0;
+}
+.s5-copy p {
+  font-size: 31px;
+  line-height: 1.8;
+  font-weight: 530;
+}
+.s5-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: 17px;
+  margin-top: 24px;
+  line-height: 1.5;
+}
+.s5-wide .s5-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+  gap: 24px;
+  align-content: center;
+}
+.s5-wide .s5-evidence,
+.s5-wide .s5-copy {
+  grid-column: 1;
+  grid-row: auto;
+}
+.s5-wide .s5-copy {
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 30px;
+  justify-content: space-between;
+}
+.s5-wide .s5-copy p {
+  font-size: 26px;
+  max-width: 1050px;
+}
+.s5-wide .s5-copy small {
+  margin: 0;
+  text-align: left;
+  max-width: 260px;
+}
+.s5-cover .s5-header h1 {
+  font-size: 68px;
+  max-width: 1300px;
+  line-height: 1.3;
+}
+#slide.cox-rebuilt:has(.s5-cover) {
+  background: #17191c;
+  color: #f3f1eb;
+  --ink: #f3f1eb;
+  --muted: #b9bdc6;
+  --grid: #454a55;
+  --blue: #a9baff;
+}
+.s5-cover .s5-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 55px;
+}
+.s5-cover-art {
+  border-top: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+  padding: 30px 0 20px;
+}
+.s5-cover-art svg {
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+}
+.s5-cover-art span {
+  display: block;
+  text-align: left;
+  font: 16px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.s5-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 22px;
+}
+.s5-stat {
+  border-top: 1px solid var(--grid);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.s5-stat small {
+  font-size: 19px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.s5-stat strong {
+  font-size: 39px;
+  font-weight: 750;
+  color: var(--blue);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.s5-stat span {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.s5-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 25px;
+  text-align: right;
+  line-height: 1.45;
+}
+.s5-table th {
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 500;
+  border-bottom: 2px solid var(--ink);
+}
+.s5-table th,
+.s5-table td {
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--grid);
+}
+.s5-table tr.chosen {
+  background: var(--blue-tint);
+  color: var(--blue);
+  font-weight: 680;
+}
+.s5-call {
+  font-size: 23px;
+  line-height: 1.6;
+  border-inline-start: 4px solid var(--blue);
+  padding: 8px 16px;
+  color: var(--ink);
+}
+.s5-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.s5-flow > div {
+  border-top: 2px solid var(--ink);
+  padding: 17px 0;
+}
+.s5-flow small {
+  font: 22px var(--mono);
+  color: var(--blue);
+  display: block;
+  margin-bottom: 12px;
+}
+.s5-flow strong {
+  font-size: 27px;
+  line-height: 1.4;
+  display: block;
+}
+.s5-flow p {
+  font-size: 22px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.s5-definition {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.s5-definition > div {
+  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+}
+.s5-definition bdi {
+  font: 700 72px var(--latin);
+  color: var(--blue);
+  display: block;
+  margin-bottom: 12px;
+}
+.s5-definition h2 {
+  font-size: 29px;
+}
+.s5-definition p {
+  font-size: 22px;
+  margin-top: 8px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.s5-history {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 52px;
+}
+.s5-history > div {
+  display: grid;
+  grid-template-columns: 1fr 202px;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 28px;
+  border-top: 2px solid var(--ink);
+  padding: 25px 0;
+}
+.s5-history > .s5-km-milestone {
+  grid-template-columns: 1fr 318px;
+}
+.s5-km-portraits,
+.s5-cox-milestone img {
+  grid-column: 2;
+  grid-row: 1 / 4;
+}
+.s5-km-portraits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.s5-km-portraits figure {
+  margin: 0;
+}
+.s5-km-portraits figcaption {
+  font-size: 19px;
+  text-align: center;
+  margin-top: 6px;
+}
+.s5-history img {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  object-position: center top;
+}
+.s5-km-portraits img {
+  height: 202px;
+}
+.s5-history bdi {
+  text-align: right;
+  font: 700 76px var(--latin);
+  color: var(--blue);
+}
+.s5-history h2 {
+  font-size: 35px;
+  margin: 10px 0;
+}
+.s5-history p {
+  font-size: 29px;
+  line-height: 1.55;
+}
+.s5-source {
+  color: var(--muted);
+  font-size: 18px;
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+}
+.s5-riskdots {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 16px;
+  max-width: 620px;
+  justify-items: center;
+  margin: auto;
+  width: 100%;
+}
+.s5-riskdots i {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.s5-riskdots .out {
+  background: transparent;
+  border: 2px solid var(--muted);
+  opacity: 0.45;
+}
+.s5-riskdots .event {
+  background: var(--vermilion);
+}
+.s5-chart {
+  display: block;
+  width: 100%;
+  max-height: 345px;
+  height: auto;
+  direction: ltr;
+  overflow: visible;
+}
+.s5-chart text {
+  font: 17px var(--fa);
+  fill: var(--muted);
+}
+.s5-chart .s5-axis {
+  font-size: 18px;
+}
+.s5-legend {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  font-size: 17px;
+  color: var(--muted);
+}
+.s5-legend span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.s5-legend i {
+  width: 25px;
+  border-top: 3px solid var(--blue);
+}
+.s5-legend i.dash {
+  border-color: var(--vermilion);
+  border-top-style: dashed;
+}
+.s5-math {
+  font-size: 29px;
+  text-align: center;
+  padding: 8px 0;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.s5-formula-hero {
+  padding: 25px 0;
+  border-block: 1px solid var(--grid);
+}
+.s5-formula-hero .s5-math {
+  font-size: 46px;
+  color: var(--blue);
+}
+.s5-control {
+  display: grid;
+  gap: 4px;
+  font-size: 18px;
+}
+.s5-control span {
+  display: flex;
+  justify-content: space-between;
+}
+.s5-control input {
+  width: 100%;
+  accent-color: var(--blue);
+  height: 22px;
+}
+.s5-reset {
+  font-size: 17px;
+  color: var(--blue);
+  text-decoration: underline;
+  justify-self: start;
+}
+[data-s5-live] .s5-chart {
+  max-height: 245px;
+}
+[data-s5-live] .s5-grid {
+  margin-top: 10px;
+}
+[data-s5-live] .s5-stat strong {
+  font-size: 30px;
+}
+.s5-twin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.s5-twin h2 {
+  font-size: 25px;
+  border-bottom: 1px solid var(--grid);
+  padding-bottom: 8px;
+}
+.s5-twin .s5-legend {
+  font-size: 13px;
+  gap: 6px;
+}
+.s5-semi > .s5-math {
+  font-size: 48px;
+  color: var(--blue);
+  padding: 10px;
+}
+.s5-semi > div:last-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+}
+.s5-semi section {
+  border-top: 5px solid var(--ink);
+  padding: 20px 0;
+}
+.s5-semi section + section {
+  border-color: var(--blue);
+}
+.s5-semi b {
+  font-size: 21px;
+  color: var(--muted);
+}
+.s5-semi h2 {
+  font-size: 36px;
+  margin: 12px 0;
+}
+.s5-semi p {
+  font-size: 27px;
+  line-height: 1.6;
+}
+.s5-rossi .s5-stat strong {
+  font-size: 100px;
+}
+.s5-rossi .s5-stat span {
+  font-size: 26px;
+}
+.s5-questions p {
+  font-size: 38px;
+  line-height: 1.65;
+  border-top: 1px solid var(--grid);
+  padding: 16px 0;
+}
+.s5-exercise {
+  padding-inline-start: 45px;
+  font-size: 31px;
+  line-height: 1.6;
+  margin: 0;
+}
+.s5-exercise li {
+  border-bottom: 1px solid var(--grid);
+  padding: 14px 0;
+}
+.s5-next {
+  font-size: 21px;
+  color: var(--blue);
+  border-bottom: 2px solid var(--blue);
+  justify-self: start;
+  padding: 8px 0;
+}
+.s5-transition {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  border-block: 1px solid var(--grid);
+  padding: 22px 0;
+}
+.s5-transition b {
+  font: 600 52px var(--latin);
+  direction: ltr;
+  color: var(--blue);
+}
+.s5-transition span {
+  font-size: 25px;
+}
+.s5-transition i {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 40px;
+}
+.mobile-reader #slide.cox-rebuilt .s5-page {
+  position: static;
+  display: grid;
+  gap: 20px;
+}
+.mobile-reader #slide .s5-body,
+.mobile-reader #slide .s5-wide .s5-body,
+.mobile-reader #slide .s5-cover .s5-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+}
+.mobile-reader #slide .s5-copy {
+  order: -1;
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+  display: block;
+}
+.mobile-reader #slide .s5-copy p {
+  font-size: 19px;
+  line-height: 1.7;
+}
+.mobile-reader #slide .s5-copy small {
+  font-size: 13px;
+  margin: 10px 0 0;
+  text-align: right;
+}
+.mobile-reader #slide .s5-header h1 {
+  font-size: 32px;
+}
+.mobile-reader #slide .s5-kicker {
+  font-size: 13px;
+}
+.mobile-reader #slide .s5-kicker bdi {
+  font-size: 12px;
+}
+.mobile-reader #slide .s5-flow,
+.mobile-reader #slide .s5-definition,
+.mobile-reader #slide .s5-history,
+.mobile-reader #slide .s5-twin,
+.mobile-reader #slide .s5-semi > div:last-child {
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+.mobile-reader #slide .s5-grid {
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+}
+.mobile-reader #slide .s5-stat strong {
+  font-size: 25px;
+}
+.mobile-reader #slide .s5-stat small,
+.mobile-reader #slide .s5-stat span,
+.mobile-reader #slide .s5-table th {
+  font-size: 13px;
+}
+.mobile-reader #slide .s5-table {
+  font-size: 15px;
+}
+.mobile-reader #slide .s5-table td,
+.mobile-reader #slide .s5-table th {
+  padding: 7px 3px;
+}
+.mobile-reader #slide .s5-math,
+.mobile-reader #slide .s5-formula-hero .s5-math,
+.mobile-reader #slide .s5-semi > .s5-math {
+  font-size: 21px;
+}
+.mobile-reader #slide .s5-riskdots i {
+  width: 25px;
+  height: 25px;
+}
+.mobile-reader #slide .s5-riskdots {
+  gap: 8px;
+}
+.mobile-reader #slide .s5-chart {
+  max-height: 280px;
+}
+.mobile-reader #slide .s5-exercise,
+.mobile-reader #slide .s5-questions p {
+  font-size: 20px;
+}
+.mobile-reader #slide .s5-cover-art {
+  padding: 10px 0;
+}
+.mobile-reader #slide .s5-history > div {
+  grid-template-columns: 1fr min(36%, 150px);
+  column-gap: 16px;
+}
+.mobile-reader #slide .s5-history > .s5-km-milestone {
+  grid-template-columns: 1fr min(52%, 256px);
+  column-gap: 10px;
+}
+.mobile-reader #slide .s5-km-portraits {
+  grid-row: 1 / 3;
+  gap: 6px;
+}
+.mobile-reader #slide .s5-km-portraits img {
+  height: clamp(88px, 26vw, 134px);
+}
+.mobile-reader #slide .s5-km-portraits figcaption {
+  font-size: 14px;
+  margin-top: 3px;
+}
+.mobile-reader #slide .s5-cox-milestone img {
+  grid-row: 1 / 3;
+  height: 120px;
+}
+.mobile-reader #slide .s5-history p {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+}
+.s5-source a {
+  white-space: nowrap;
+}
+.mobile-reader #slide .s5-source {
+  font-size: 15px;
+}
+.mobile-reader #slide .s5-history bdi {
+  font-size: 52px;
+}
+.mobile-reader #slide .s5-rossi .s5-stat strong {
+  font-size: 65px;
+}
+.s5-semi > div:last-child {
+  direction: ltr;
+}
+.s5-semi section {
+  direction: rtl;
+}
+[data-s5-visual="survival"] .s5-copy .s5-math {
+  font-size: 25px;
+  padding: 4px 0 12px;
+}
+[data-s5-visual="survival"] .s5-copy p {
+  font-size: 26px;
+  line-height: 1.75;
+}
+[data-s5-visual="survival"] .s5-copy small {
+  margin-top: 12px;
+}
+[data-s5-visual="beta"] .s5-math {
+  font-size: 24px;
+  padding: 1px 0;
+}
+[data-s5-visual="beta"] .s5-evidence {
+  gap: 9px;
+}
+[data-s5-visual="formula"] .s5-stat strong {
+  font-size: 34px;
+}
+[data-s5-visual="formula"] .s5-stat span {
+  font-size: 17px;
+}
+
+/* Fit the graphs and linked values between the course header and folio. */
+.s5-stat strong,
+.s5-definition bdi {
+  text-align: right;
+}
+.s5-stat span {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+.s5-math {
+  min-width: 0;
+}
+.s5-evidence {
+  grid-template-columns: minmax(0, 1fr);
+}
+.s5-chart text {
+  font-size: 19px;
+}
+[data-s5-live] .s5-chart text,
+.s5-twin .s5-chart text {
+  font-size: 22px;
+}
+.s5-twin .s5-chart {
+  margin-top: 10px;
+}
+.s5-twin h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.s5-twin bdi {
+  font: 500 19px var(--latin);
+}
+.s5-control output {
+  font: 600 19px var(--fa);
+  font-variant-numeric: tabular-nums;
+}
+.s5-control input:focus-visible,
+.s5-reset:focus-visible,
+.s5-next:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+[data-s5-visual="baseline"] .s5-copy p {
+  font-size: 25px;
+  line-height: 1.6;
+}
+[data-s5-visual="baseline"] .s5-copy {
+  padding-top: 12px;
+}
+[data-s5-visual="baseline"] .s5-copy small {
+  margin-top: 10px;
+}
+[data-s5-visual="comparison-profile"] .s5-copy p,
+[data-s5-visual="compare-hazards"] .s5-copy p {
+  font-size: 26px;
+  line-height: 1.65;
+}
+[data-s5-visual="compare-hazards"] .s5-copy .s5-interpretation {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--grid);
+  color: var(--blue);
+}
+@media (max-width: 430px) {
+  .mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="comparison-profile"] .s5-grid,
+  .mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="compare-hazards"] .s5-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.mobile-reader #slide [data-s5-visual="compare-hazards"] .s5-copy {
+  display: contents;
+}
+.mobile-reader #slide [data-s5-visual="compare-hazards"] .s5-copy > p:first-child {
+  order: -1;
+}
+.mobile-reader #slide [data-s5-visual="compare-hazards"] .s5-interpretation {
+  margin-top: 0;
+}
+[data-s5-visual="compare-hazards"] .s5-stat:last-child strong {
+  color: var(--vermilion);
+}
+[data-s5-visual="compare-hazards"] .s5-stat strong {
+  font-size: 30px;
+}
+[data-s5-visual="compare-hazards"] .s5-math {
+  overflow: visible;
+  padding-block: 0.35em;
+  font-size: 24px;
+}
+[data-s5-visual="compare-hazards"] .s5-evidence {
+  gap: 8px;
+}
+.s5-baseline-key {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  margin: 10px 0 0;
+  border-top: 1px solid var(--grid);
+  padding-top: 16px;
+  font-size: 21px;
+  line-height: 1.6;
+}
+.s5-baseline-key dt {
+  color: var(--blue);
+  text-align: center;
+}
+.s5-baseline-key dd {
+  margin: 0;
+}
+.mobile-reader #slide .s5-baseline-key {
+  font-size: 17px;
+  gap: 10px 12px;
+}
+[data-s5-visual="compare-hazards"] .s5-chart,
+[data-s5-visual="baseline"] .s5-chart {
+  max-height: 267px;
+}
+[data-s5-visual="baseline"] .s5-evidence,
+[data-s5-visual="cumulative"] .s5-evidence {
+  gap: 8px;
+}
+[data-s5-visual="survival"] .s5-chart,
+[data-s5-visual="cumulative"] .s5-chart {
+  max-height: 300px;
+}
+[data-s5-visual="baseline"] .s5-math {
+  padding: 0;
+}
+[data-s5-visual="likelihood"] .s5-math {
+  font-size: 25px;
+  padding-block: .28em;
+}
+[data-s5-visual="likelihood"] .s5-evidence {
+  gap: 10px;
+}
+[data-s5-visual="formula"] .s5-formula-hero {
+  padding: 16px 0;
+}
+.s5-math.s5-integral {
+  /* Leave room for both integral limits without creating a scroll container. */
+  overflow: visible;
+  padding-block: 0.45em;
+  row-gap: 0.35em;
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+}
+.s5-integral > .katex {
+  white-space: nowrap;
+}
+.s5-month-six {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 2rem;
+  min-width: 0;
+}
+.s5-equations {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 40px;
+}
+.s5-semi b bdi {
+  margin-inline-end: 14px;
+  color: var(--ink);
+}
+.s5-grid .comparison strong {
+  color: var(--event-text);
+}
+.s5-rossi .s5-stat strong {
+  direction: ltr;
+}
+.s5-rossi .s5-stat span {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.mobile-reader #stage #slide.cox-rebuilt {
+  & .s5-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  & .s5-copy,
+  & .s5-evidence {
+    width: 100%;
+    min-width: 0;
+  }
+  & .s5-stat strong {
+    font-size: clamp(20px, 5.6vw, 27px);
+  }
+  & .s5-stat span {
+    font-size: 14px;
+  }
+  & .s5-rossi .s5-stat strong {
+    font-size: 62px;
+  }
+  & .s5-legend {
+    gap: 8px 18px;
+    font-size: 14px;
+  }
+  & .s5-definition > div {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 0 12px;
+  }
+  & .s5-definition bdi {
+    grid-row: 1/3;
+    font-size: 45px;
+  }
+  & .s5-flow > div {
+    padding: 10px 0;
+  }
+  & .s5-flow small {
+    float: right;
+    margin: 0 0 0 14px;
+    font-size: 18px;
+  }
+  & .s5-flow strong {
+    font-size: 22px;
+  }
+  & .s5-header h1 {
+    font-size: clamp(25px, 7vw, 32px);
+  }
+  & .s5-control {
+    gap: 0;
+  }
+  & .s5-control input,
+  & .s5-reset,
+  & .s5-next {
+    min-height: 44px;
+  }
+  & .s5-control output {
+    font-size: 16px;
+  }
+  & .s5-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(103px, 100%), 1fr));
+  }
+  & [data-s5-visual="likelihood"] .s5-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  & [data-s5-visual="likelihood"] .s5-stat:last-child {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & .s5-twin bdi {
+    font-size: 16px;
+  }
+  & .s5-table {
+    table-layout: auto;
+  }
+  & .s5-semi section {
+    padding: 12px 0;
+  }
+  & .s5-semi b {
+    font-size: 17px;
+  }
+  & .s5-exercise {
+    padding-inline-start: 27px;
+  }
+  & .s5-equations {
+    gap: 0 16px;
+  }
+  & .s5-transition b {
+    font-size: 39px;
+  }
+  & .s5-transition span {
+    font-size: 20px;
+  }
+  & .s5-chart text {
+    font-size: 23px;
+  }
+  & .s5-chart .s5-axis {
+    font-size: 22px;
+  }
+  & .s5-math {
+    font-size: clamp(17px, 5.15vw, 22px);
+  }
+  & [data-s5-visual="breslow"] .s5-math {
+    font-size: clamp(15px, 4.6vw, 21px);
+  }
+}
+
+/* Slide 84: link the group ratio to its log and the fitted equation. */
+.s5-page:is([data-s5-visual="coding"],[data-s5-visual="single"],[data-s5-visual="multi"]) .s5-copy p {
+  font-size: 27px;
+  line-height: 1.7;
+}
+[data-s5-visual="beta"] .s5-copy p {
+  font-size: 24px;
+  line-height: 1.5;
+}
+.s5-log-example {
+  font-size: 22px;
+  line-height: 1.55;
+}
+.s5-log-example > div {
+  margin-top: 7px;
+}
+.s5-log-example .s5-math {
+  color: var(--blue);
+  font-size: 22px;
+}
+[data-s5-visual="beta"] .s5-copy small {
+  margin-top: 12px;
+}
+[data-s5-visual="multi"] .s5-copy {
+  padding-top: 12px;
+}
+.s5-page[data-s5-visual="multi"] .s5-copy p {
+  font-size: 24px;
+  line-height: 1.55;
+}
+[data-s5-visual="multi"] .s5-copy small { margin-top: 8px; }
+.s5-multi-inputs, .s5-multi-result {
+  font-size: 21px;
+  line-height: 1.55;
+}
+.s5-multi-inputs > div:not(.s5-math), .s5-multi-result:last-child {
+  border-top: 1px solid var(--grid);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.s5-multi-inputs .s5-math {
+  padding: 2px 0;
+  color: var(--blue);
+  font-size: 23px;
+}
+.s5-multi-result .s5-math { padding: 6px 0; }
+.s5-multi-result:last-child .s5-math { color: var(--blue); }
+.mobile-reader #stage #slide .s5-page[data-s5-visual="multi"] :is(.s5-multi-inputs,.s5-multi-result) {
+  font-size: 17px;
+}
+.mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="multi"] .s5-math {
+  font-size: clamp(14px, 4.35vw, 21px);
+}
+.mobile-reader #stage #slide .s5-log-example {
+  font-size: 17px;
+}
+.mobile-reader #stage #slide .s5-log-example .s5-math {
+  font-size: clamp(14px, 4vw, 19px);
+}
+
+.mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="formula"] .s5-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="single"] .s5-table :is(td,th) {
+  font-size: clamp(12px, 3.45vw, 15px);
+  padding-inline: 3px;
+}
+
+[data-s5-visual="coding"] .s5-math {
+  overflow: visible;
+  padding-block: .4em;
+}
+.s5-ratio-times > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--grid);
+  font-size: 21px;
+  margin-top: 14px;
+}
+.s5-ratio-times .s5-math {
+  font-size: 24px;
+}
+.s5-coding-rule {
+  text-align: center;
+  font-size: 22px;
+  margin-top: 18px;
+}
+.s5-coding-rule .s5-math {
+  color: var(--blue);
+  font-size: 34px;
+}
+.mobile-reader #stage #slide .s5-ratio-times > div {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.mobile-reader #stage #slide .s5-ratio-times .s5-math {
+  font-size: clamp(16px, 4.7vw, 21px);
+}
+.mobile-reader #stage #slide .s5-coding-rule {
+  font-size: 16px;
+  margin-top: 6px;
+}
+.mobile-reader #stage #slide [data-s5-visual="coding"] .s5-table bdi {
+  white-space: nowrap;
+}
+
+[data-s5-visual="log-intro"] .s5-math { color: var(--blue); padding: 0; }
+[data-s5-visual="log-intro"] .s5-evidence { gap: 10px; }
+[data-s5-visual="beta"] .s5-log-example .s5-table { font-size: 21px; margin-top: 12px; }
+[data-s5-visual="beta"] .s5-log-example :is(th,td) { padding: 7px 3px; }
+[data-s5-visual="beta"] .s5-log-example th { font-size: 17px; }
+[data-s5-visual="beta"] .s5-log-example bdi { white-space: nowrap; }
+.mobile-reader #stage #slide .s5-log-example .s5-table :is(th,td) { font-size: 14px; }
+[data-s5-visual="cumulative"] .s5-chart { max-height: 238px; }
+.s5-page:is([data-s5-visual="risk1"],[data-s5-visual="breslow"],[data-s5-visual="partialformula"],[data-s5-visual="risk2"]) .s5-math { padding-block: .4em; }
+
+.mobile-reader #stage #slide [data-s5-visual="multi"] .s5-table td:nth-child(2) bdi {
+  white-space: nowrap;
+}
+@media (max-width: 460px) {
+  .mobile-reader #stage #slide [data-s5-visual="multi"] .s5-table td {
+    padding-inline: 3px;
+    font-size: clamp(13px, 3.8vw, 15px);
+  }
+  .mobile-reader #stage #slide [data-s5-visual="multi"] .s5-table td:last-child .katex {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.s5-log-terms {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--grid);
+  font-size: 21px;
+}
+.s5-log-terms dd {
+  margin: 0;
+  text-align: left;
+  color: var(--blue);
+  font: 500 18px/1.5 var(--latin);
+}
+.mobile-reader #slide .s5-log-terms {
+  grid-template-columns: 1fr;
+  gap: 2px;
+  font-size: 17px;
+}
+.mobile-reader #slide .s5-log-terms dd {
+  font-size: 15px;
+  text-align: right;
+  margin-bottom: 6px;
+}
+.mobile-reader #stage #slide.cox-rebuilt [data-s5-visual="log-intro"] .s5-math {
+  font-size: clamp(14px, 4.3vw, 21px);
+}
+
+.s5-time-comparison h2 {
+  font-size: 30px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.s5-time-comparison tbody tr:not(:last-child) td:last-child {
+  color: var(--blue);
+  font-weight: 700;
+}
+.mobile-reader #slide .s5-time-comparison h2 {
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.s5-entry-key { text-align:center; color:var(--muted); font-size:clamp(15px, 1.4vw, 21px); }

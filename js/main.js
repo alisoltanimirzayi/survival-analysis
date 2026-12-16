@@ -15,7 +15,7 @@ import { parseAddress, address } from "./engine/routing.js";
 import { markup, theme, source, updateControl } from "./course/course.js";
 import { speakerNotes } from "./course/introduction.js";
 import { command } from "./course/roadmap.js";
-import { riskUpdate, labUpdate } from "./slides.js";
+import { riskUpdate } from "./slides.js";
 import { initPresenter } from "./presenter/presenter.js";
 import { fa, km } from "./calculations.js";
 import { prepareMobileFigures, measureMobileFigures, toggleFigure } from "./mobile.js";
@@ -39,8 +39,6 @@ function initialize() {
   const store = readonly ? null : persistence();
   let state = fresh(),
     popup = null,
-    timer = null,
-    playing = false,
     sectionBegan = Date.now(),
     began = sectionBegan;
   const token = history.state?.channel || crypto.randomUUID?.() || String(Math.random());
@@ -50,7 +48,6 @@ function initialize() {
       step: state.location.step,
       lang: state.preferences.language,
       ...values(state),
-      playing,
       mobile,
       chartWidth: mobile ? (wideCharts ? 740 : 510) : undefined,
       context: context(state),
@@ -82,7 +79,7 @@ function initialize() {
     const d = course.byId[state.location.id],
       ctx = context(state),
       v = view();
-    slide.className = theme(d);
+    slide.className = theme(d,v.step);
     Object.assign(slide.dataset, {
       id: d.id,
       count: course.slides.length,
@@ -94,7 +91,7 @@ function initialize() {
       reason: state.location.map?.reason || "",
       nextSection: state.location.map?.next ?? "",
     });
-    const heading = d.frames?.[v.step]?.title || d.title;
+    const heading = [5,6,7].includes(d.section) ? d.frames[v.step].heading : d.frames?.[v.step]?.title || d.title;
     const newSlide = stage.dataset.page !== d.id || stage.dataset.heading !== heading;
     stage.dataset.page = d.id;
     stage.dataset.heading = heading;
@@ -105,11 +102,6 @@ function initialize() {
     $("#reader-status").textContent = heading + " · اسلاید " + fa(d.index + 1);
     $("#controls [data-go=next]").disabled = !sessionTwoOpen && state.location.map?.reason === "session-end";
     $("#return-position").hidden = !state.bookmark;
-  }
-  function silence() {
-    if (timer !== null) clearInterval(timer);
-    timer = null;
-    playing = false;
   }
   function save() {
     const writable = store?.available;
@@ -195,7 +187,6 @@ function initialize() {
     const old = new Map(
       changed && !mobile ? markers(previous.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
     );
-    if (changed || a.type === "RESET_PROGRESS" || a.type === "RESET_EXPERIMENT") silence();
     state = next;
     if (
       context(previous).section !== context(next).section ||
@@ -212,7 +203,6 @@ function initialize() {
     else if (["SET_VALUE", "RESET_EXPERIMENT"].includes(a.type)) {
       const v = view();
       if (state.location.id === "risk") riskUpdate(v);
-      else if (state.location.id === "weibull") labUpdate(v);
       else updateControl(v);
       if (mobile) prepareMobileFigures(slide);
     } else {
@@ -252,31 +242,6 @@ function initialize() {
           ? "push"
           : "replace",
       );
-    sync();
-  }
-  function simulation(action) {
-    if (state.location.id !== "mixture") return;
-    if (action === "reset") {
-      silence();
-      dispatch({ type: "RESET_EXPERIMENT" });
-      return;
-    }
-    if (playing) silence();
-    else {
-      if (values(state).simTime >= 18) dispatch({ type: "SET_VALUE", key: "simTime", value: 0 });
-      playing = true;
-      timer = setInterval(() => {
-        if (state.location.id !== "mixture") {
-          silence();
-          return;
-        }
-        const t = Math.min(18, values(state).simTime + 0.25);
-        if (t === 18) silence();
-        dispatch({ type: "SET_VALUE", key: "simTime", value: t });
-      }, 250);
-    }
-    updateControl(view());
-    if (mobile) prepareMobileFigures(slide);
     sync();
   }
   function openPanel(kind) {
@@ -500,7 +465,6 @@ function initialize() {
   window.addEventListener("popstate", route);
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {
-    silence();
     try {
       sessionStorage.setItem(
         "survival-clock",
@@ -564,11 +528,6 @@ function initialize() {
       dispatch({ type: "SET_VALUE", key: b.dataset.param, value: Number(b.dataset.value) });
       return;
     }
-    if (b.dataset.shape) {
-      dispatch({ type: "SET_VALUE", key: "shape", value: +b.dataset.shape });
-      return;
-    }
-    if (b.dataset.sim) return simulation(b.dataset.sim);
     local(b.dataset.go);
   });
   document.addEventListener("input", (e) => {

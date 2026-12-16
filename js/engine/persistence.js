@@ -1,3 +1,4 @@
+import { previousLocations, priorCox, priorParametric, priorDiagnostics } from "../course/session-two/locations.js";
 import { course, resolveLessonLocation } from "./course-manifest.js";
 import { fresh, experiments, experimentOwner, VERSION, locationAvailable, initialMap } from "./navigation.js";
 const { byId } = course;
@@ -8,6 +9,8 @@ function cleanValues(id, o) {
   const r = {};
   for (const [k, [, lo, hi]] of Object.entries(experiments[id] || {}))
     if (Number.isFinite(o?.[k])) r[k] = Math.max(lo, Math.min(hi, o[k]));
+  if("diagPerson" in r) r.diagPerson=Math.round(r.diagPerson);
+  if("horizon" in r) r.horizon=Math.round(r.horizon);
   return r;
 }
 // Restore the nearest teaching point when an older edition split or combined hazard slides.
@@ -30,7 +33,7 @@ export function cleanLocation(l, depth = 0, migration) {
   if (plain(l) && Number.isInteger(l.step) && l.step >= 0) {
     if (own(migration, l.id)) l = migration[l.id][l.step] ?? l;
     const resolved = resolveLessonLocation(l.id,l.step);
-    if (resolved && byId[resolved.id].section === 2) l = {...l,...resolved};
+    if (resolved && (byId[resolved.id].section === 2 || byId[resolved.id].session===2)) l = {...l,...resolved};
   }
   if (
     !plain(l) ||
@@ -99,10 +102,63 @@ function migrateTeachingProgress(raw,state) {
 export function validate(raw) {
   if (raw?.version !== VERSION) return null;
   const revision = raw.sectionTwoRevision ?? 0;
+  const previousSessionTwo = {adjustment:[1,2], "cox-practice":[2,3,4,5], weibull:[2], aft:[1],
+    mixture:[1], "ph-code":[1], "aft-code":[1], "adjusted-curves":[1], "rossi-cox":[1,2],
+    forest:[1], schoenfeld:[2], diagnoses:[1], "shared-frailty":[1], "fit-accuracy":[1],
+    criteria:[1], "final-report":[0,1]};
   const migration = {
+    ...(!raw.sessionTwoRevision ? Object.fromEntries(Object.entries(previousSessionTwo).map(
+      ([id,steps])=>[id,steps.map(step=>locationAt(id,step))])) : {}),
     ...(own(olderHazard, revision) ? olderHazard[revision] : {}),
     ...(!raw.estimationRevision ? previousEstimationFrames : {}),
+    ...(raw.coxRevision === 1 ? {
+      cox:[0,2,3,7,11].map(step=>locationAt("cox",step)), "cox-family":[locationAt("cox-family",1)]
+    } : {}),
+    ...(!raw.coxRevision ? {
+      cox:[2,7,11].map(step=>locationAt("cox",step)),
+      partial:[1,1,4].map(step=>locationAt("partial",step)),
+      contrast:[locationAt("contrast",1)], "conditional-survival":[locationAt("conditional-survival",1)],
+    } : {}),
   };
+  if ((raw.sessionTwoRevision ?? 0)<2) {
+    for (const [id,destinations] of Object.entries(previousLocations)) {
+      const earlier=migration[id];
+      migration[id]=earlier ? earlier.map(point=>previousLocations[point.id]?.[point.step] ?? point) : destinations;
+    }
+  }
+  if (raw.sessionTwoRevision===2 && (raw.coxRevision??0)<3) Object.assign(migration,priorCox);
+  if (raw.sessionTwoRevision === 2 && raw.coxRevision === 3)
+    migration.cox = [0, 1, 3, 4, 6, 7, 8, 9].map(step => ({id: "cox", step}));
+  if (raw.sessionTwoRevision === 2 && raw.coxRevision === 4)
+    migration.cox = [0, 1, 2, 3, 4, 6, 7, 8, 9].map(step => ({id: "cox", step}));
+  if (raw.sessionTwoRevision === 2 && raw.coxRevision >= 3 && raw.coxRevision < 6)
+    migration.partial = [locationAt("partial-intro", 0), ...[1, 2, 3, 4].map(step => locationAt("partial", step))];
+  if(raw.sessionTwoRevision===2 && !raw.parametricRevision) Object.assign(migration,priorParametric);
+  if (raw.sessionTwoRevision === 2 && (raw.parametricRevision ?? 0) < 8) {
+    for (const id of ["aft-equation","weibull-dual","param-ph","log-families","param-practice"]) migration[id] = previousLocations[id];
+    if (raw.parametricRevision) {
+      migration.weibull = [0,1,1,1,1].map(step => locationAt("weibull",step));
+      migration.aft = [0,0,1,1].map(step => locationAt("aft",step));
+      migration.criteria = [0,0,0,0].map(step => locationAt("criteria",step));
+      migration["param-extrapolation"] = [0,0].map(step => locationAt("param-extrapolation",step));
+    }
+  }
+  // Keep the sample and the interactive maximum accessible after the shorter likelihood lesson.
+  if (raw.sessionTwoRevision === 2 && raw.parametricRevision >= 1 && raw.parametricRevision < 5)
+    migration["censored-likelihood"] = [0, 0, 0, 1, 1, 1, 0, 0].map(step => locationAt("censored-likelihood", step));
+  // The timeline and two-model comparison now have their own pages.
+  if ((raw.parametricRevision ?? 0) < 9) {
+    const id = "censored-likelihood";
+    const old = migration[id] ?? [0,1,2].map(step => locationAt(id,step));
+    migration[id] = old.map(point => point.id !== id || point.step === 1 ? point :
+      locationAt(point.step === 0 ? "param-sample" : "param-refit", 0));
+  }
+  if(raw.sessionTwoRevision===2 && !raw.diagnosticRevision) Object.assign(migration,priorDiagnostics);
+  // The four-slide edition put the residual example and its trend on separate pages.
+  if(raw.sessionTwoRevision===2 && raw.diagnosticRevision===2) {
+    migration.schoenfeld = [locationAt("schoenfeld",1)];
+    migration["residual-pattern"] = [locationAt("schoenfeld",2)];
+  }
   const l = cleanLocation(raw.location, 0, migration);
   if (!l) return null;
   const s = fresh();

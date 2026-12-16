@@ -17,13 +17,18 @@ const entryControls = {entryTime:[5,0,12]};
 export const experimentOwner = id => (["hazard-patterns","accumulation"].includes(id) ? "links" : id);
 export const experiments = {
   risk: { time: [6, 0, 12] },
+  cox: {coxBeta:[Math.log(1.5),-1.5,1.5]},
+  ph: {coxMonth:[2,0,12],coxRatio:[1.5,.5,2]},
+  partial: {trialBeta:[0,-1.5,1.5]},
   "hazard-ratio": { delta: [1, 0.01, 1] },
   "hazard-patterns": modelControls, accumulation: modelControls, survival: {probe:[6,0,12]},
   truncation:entryControls, "risk-ledger": {row:[4,1,7]},
-  weibull: { shape: [1.8, 0.6, 2], scale: [8, 7, 11] },
+  "param-exponential": { expRate:[.1,.05,.25] },
+  "censored-likelihood": { likelihoodRate:[.1,.02,.4] },
+  "param-extrapolation": { horizon:[8,4,12] },
   links: modelControls,
   aft: { tr: [1.5, 0.5, 2] },
-  mixture: { simTime: [0, 0, 18] },
+  schoenfeld: { diagPerson: [2,0,2] },
 };
 export const initialMap = () => ({ reason: "initial", section: 0, next: 1 });
 const page = (id, step = 0) => ({ id, step });
@@ -36,6 +41,10 @@ export const fresh = () => ({
   version: VERSION,
   sectionTwoRevision: 4,
   estimationRevision: 1,
+  diagnosticRevision: 3,
+  parametricRevision: 9,
+  coxRevision: 6,
+  sessionTwoRevision: 2,
   location: page("cover"),
   progress: { steps: {}, opened: {}, skipped: {}, skippedSlides: {} },
   interactions: {},
@@ -149,7 +158,6 @@ function after(s) {
     return move(s, next ? page(next.id) : map("initial", 0, 1));
   }
   if (d.kind === "break") return move(s, page(sections[d.session === 1 ? 2 : 6].first));
-  if (d.kind === "review") return move(s, map("session-start", 0, 5));
   if (d.kind === "summary")
     return move(s, d.session === 1 ? map("session-end", 4, 5) : map("course-end", 8, 0));
   return s;
@@ -161,7 +169,7 @@ export function continuation(s) {
   if (m.reason === "course-end") return { type: "OPEN_CONCLUSION", label: "جمع‌بندی دوره" };
   if (m.reason === "session-end" && !sessionTwoOpen)
     return { type: "SESSION_CLOSED", label: "مطالب جلسهٔ دوم در جلسهٔ آینده باز می‌شود" };
-  if (m.reason === "session-end") return { type: "START_SESSION", session: 2, label: "آغاز جلسه دوم" };
+  if (m.reason === "session-end") return { type: "OPEN_SECTION", section: 5, label: "آغاز جلسه دوم" };
   if (m.reason === "section-end" && [2, 6].includes(m.section))
     return {
       type: "TAKE_BREAK",
@@ -207,7 +215,7 @@ export function transition(s, a) {
     case "NEXT_STEP":
     case "NEXT_SLIDE":
       if (l.map) return transition(s, continuation(s));
-      if (d.id === "conclusion") return s;
+      if (d.id === "conclusion" && (a.type==="NEXT_SLIDE" || l.step===d.maxStep)) return s;
       if (a.type === "NEXT_STEP" && l.step < d.maxStep) return move(record(s), page(d.id, l.step + 1));
       if (a.type === "NEXT_SLIDE" && l.step < d.maxStep) {
         const progress = { ...s.progress, skippedSlides: { ...s.progress.skippedSlides, [d.id]: true } };
@@ -239,7 +247,7 @@ export function transition(s, a) {
       return sessions[a.session - 1] ? move(s, page(sessions[a.session - 1].pause.id)) : s;
     case "START_SESSION":
       return a.session === 2
-        ? move(s, page(sessions[1].review.id), { remember: !!a.deliberate })
+        ? move(s, map("session-start", 0, 5), { remember: !!a.deliberate })
         : a.session === 1
           ? move(s, page(sections[0].first), { remember: !!a.deliberate })
           : s;

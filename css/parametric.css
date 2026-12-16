@@ -1,0 +1,540 @@
+/* Scoped parametric lecture, on the workshop's fixed 1600 × 900 stage. */
+#slide.s6-lesson:has(.s6-cover) {
+  background: #17191c;
+  color: var(--ink);
+  --ink: #f3f1eb;
+  --muted: #c2c6d0;
+  --blue: #a9baff;
+  --grid: #454a55;
+  --vermilion: #ff917b;
+}
+.s6-page {
+  position: absolute;
+  inset: 106px 94px 92px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 22px;
+  direction: rtl;
+}
+.s6-page :is(header, section, div, aside) {
+  min-width: 0;
+}
+.s6-kicker {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 600;
+}
+.s6-kicker bdi {
+  font: 500 17px var(--mono);
+  letter-spacing: 0.05em;
+}
+.s6-progress {
+  display: flex;
+  gap: 6px;
+  max-width: 330px;
+  margin: 9px 0 15px;
+}
+.s6-progress i {
+  height: 4px;
+  flex: 1;
+  background: var(--grid);
+}
+.s6-progress .seen {
+  background: var(--blue);
+}
+.s6-head h1 {
+  font-size: 51px;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.s6-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 54px;
+  align-items: center;
+  min-height: 0;
+}
+.s6-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 17px;
+  grid-area: 1/2;
+}
+.s6-copy {
+  grid-area: 1/1;
+  border-top: 3px solid var(--blue);
+  padding-top: 22px;
+}
+.s6-copy p {
+  font-size: 30px;
+  line-height: 1.78;
+  font-weight: 510;
+  text-wrap: pretty;
+}
+.s6-wide .s6-body {
+  grid-template-columns: 100%;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 24px;
+}
+.s6-wide :is(.s6-evidence, .s6-copy) {
+  grid-area: auto;
+}
+.s6-wide .s6-copy {
+  border-top: 1px solid var(--grid);
+  padding-top: 15px;
+}
+.s6-wide .s6-copy p {
+  font-size: 26px;
+  line-height: 1.65;
+  text-wrap: balance;
+}
+.s6-cover .s6-head h1 {
+  font-size: 65px;
+}
+.s6-cover .s6-body {
+  grid-template-columns: 1fr 1.4fr;
+}
+.s6-cover .s6-copy p {
+  font-size: 30px;
+}
+.s6-row,
+.s6-outline {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 32px;
+}
+.s6-row > section,
+.s6-outline section,
+.s6-stat {
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+}
+.s6-page h2 {
+  font-size: 28px;
+  line-height: 1.45;
+  margin: 0 0 9px;
+}
+.s6-outline {
+  gap: 38px;
+}
+.s6-outline b {
+  font: 500 24px var(--mono);
+  color: var(--blue);
+}
+.s6-outline h2 {
+  margin: 8px 0;
+  font-size: 31px;
+}
+.s6-outline p,
+.s6-note,
+.s6-stat small {
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.s6-stat {
+  border-color: var(--grid);
+  border-width: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.s6-stat strong {
+  font-size: 35px;
+  font-weight: 740;
+  line-height: 1.42;
+  text-align: right;
+  color: var(--blue);
+}
+.s6-stat .s6-note {
+  font-size: 19px;
+}
+.s6-call {
+  border-inline-start: 4px solid var(--blue);
+  padding: 4px 16px;
+  font-size: 24px;
+  line-height: 1.65;
+}
+.s6-math {
+  font-size: 30px;
+  line-height: 1.45;
+  text-align: center;
+  padding: 6px 0;
+}
+.s6-math .katex {
+  font-size: 1em;
+  white-space: nowrap;
+}
+.s6-chart {
+  width: 100%;
+  height: auto;
+  max-height: 394px;
+  display: block;
+  direction: ltr;
+  overflow: visible;
+}
+.s6-chart text {
+  font: 18px var(--fa);
+  fill: var(--ink);
+}
+#slide[data-id="censored-likelihood"] .s6-chart text {
+  fill: var(--paper);
+}
+.s6-chart[viewBox^="0 0 800"] text,
+.s6-chart[viewBox^="0 0 840"] text {
+  font-size: 19px;
+}
+.s6-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 26px;
+  flex-wrap: wrap;
+  font-size: 18px;
+  color: var(--muted);
+}
+.s6-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.s6-legend i {
+  width: 30px;
+  border-top: 3px solid var(--blue);
+}
+.s6-legend span:nth-child(2) i {
+  border-top: 3px dashed var(--vermilion);
+}
+.s6-legend span:nth-child(3) i {
+  border-top: 3px dotted var(--ink);
+}
+.s6-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 26px;
+  line-height: 1.5;
+  text-align: right;
+}
+.s6-table :is(td, th) {
+  border-bottom: 1px solid var(--grid);
+  padding: 15px 10px;
+}
+.s6-table th {
+  border-bottom: 2px solid var(--ink);
+  font-size: 21px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.s6-table b {
+  color: var(--blue);
+  font-weight: 750;
+  border-bottom: 2px solid;
+}
+.s6-table .s6-math {
+  font-size: 26px;
+}
+.s6-action {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-size: 21px;
+  padding: 8px 0;
+  justify-self: start;
+}
+.s6-lab .s6-body {
+  grid-template-columns: 1fr 1.98fr;
+  gap: 42px;
+}
+.s6-lab .s6-copy p {
+  font-size: 27px;
+  line-height: 1.7;
+}
+.s6-lab .s6-copy {
+  padding-top: 16px;
+}
+.s6-lab .s6-math {
+  font-size: 26px;
+}
+.s6-lab .s6-evidence {
+  gap: 12px;
+}
+.s6-controls {
+  margin-top: 22px;
+  display: grid;
+  gap: 12px;
+}
+.s6-controls label {
+  display: grid;
+  font-size: 21px;
+  gap: 6px;
+}
+.s6-controls label span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.s6-controls output {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 25px;
+}
+.s6-controls input {
+  height: 28px;
+  width: 100%;
+  accent-color: var(--blue);
+}
+.s6-presets {
+  display: flex;
+  gap: 8px;
+}
+.s6-presets button {
+  border: 1px solid var(--grid);
+  font-size: 19px;
+  padding: 6px 15px;
+  flex: 1;
+}
+.s6-presets button[aria-pressed="true"] {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.s6-page :is(input, button):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.s6-derivation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  color: var(--blue);
+}
+[data-s6="views"] .s6-math {
+  color: var(--blue);
+}
+[data-s6="exponential"] .s6-math {
+  font-size: 27px;
+}
+[data-s6="exponential"] .s6-evidence > .s6-math {
+  color: var(--blue);
+}
+[data-s6="family"] .s6-evidence {gap: 10px;}
+[data-s6="family"] .s6-row .s6-stat {padding-top: 6px;}
+[data-s6="family"] .s6-stat {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+[data-s6="family"] .s6-stat:last-child strong { color: var(--vermilion); }
+
+[data-s6="horizonLab"] .s6-chart {
+  max-height: 310px;
+}
+[data-s6="horizonLab"] .s6-stat:nth-child(2) strong {
+  color: var(--event-text);
+}
+[data-s6="horizonLab"] .s6-stat:last-child strong {
+  color: var(--ink);
+}
+[data-s6="likelihoodLab"] .s6-stat strong {
+  font-size: 31px;
+}
+[data-s6="likelihoodLab"] .s6-stat:nth-child(2) strong {
+  color: #ff917b;
+}
+[data-s6="alternatives"] {
+  & .s6-body {gap: 17px}
+  & .s6-evidence {gap: 10px}
+  & .s6-note {font-size: 19px}
+  & .s6-row {gap: 19px}
+  & .s6-row > section {padding-top: 7px}
+  & h2 {font-size: 24px}
+  & .s6-chart text {font-size: 16px}
+  & .s6-tail {
+    display: block;
+    text-align: center;
+    color: var(--blue);
+    font-size: 23px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+[data-s6="candidates"] .s6-table th {border-color: currentColor}
+[data-s6="candidates"] .s6-table :is(td, th) {padding-block: 10px}
+[data-s6="candidates"] .s6-table td {font-variant-numeric: tabular-nums}
+[data-s6="groups"] .s6-chart {max-height: 232px}
+[data-s6="groups"] .s6-evidence {gap: 10px}
+[data-s6="candidates"] .s6-evidence {gap: 10px}
+[data-s6="likelihoodLab"] .s6-chart {max-height: 250px}
+[data-s6="groups"] .s6-stat:last-child strong {color: var(--vermilion)}
+[data-s6="scores"] .s6-evidence {gap: 11px}
+[data-s6="scores"] .s6-row section {padding-top: 6px}
+[data-s6="scores"] .s6-row h2 {margin-bottom: 0}
+[data-s6="scores"] .s6-math {font-size: 25px}
+[data-s6="scores"] .s6-table :is(td, th) {padding-block: 9px}
+[data-s6="coefficient"] .s6-evidence {gap: 11px}
+[data-s6="aftLab"] .s6-copy p {font-size: 26px}
+.mobile-reader #stage #slide.s6-lesson {
+  & .s6-page {
+    position: static;
+    display: block;
+    width: 100%;
+    container-type: inline-size;
+  }
+  & .s6-head h1 {
+    font-size: clamp(25px, 7vw, 34px);
+    line-height: 1.43;
+  }
+  & .s6-kicker,
+  & .s6-kicker bdi {
+    font-size: 13px;
+  }
+  & .s6-body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: stretch;
+    margin-top: 22px;
+  }
+  & .s6-copy {
+    order: -1;
+    padding-top: 12px;
+    border-top: 1px solid var(--grid);
+  }
+  & .s6-copy p {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+  & .s6-evidence {
+    gap: 14px;
+  }
+  & .s6-outline,
+  & .s6-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  & .s6-row:has(> .s6-stat):not(:has(section)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+    gap: 12px;
+  }
+  & .s6-page h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+  & .s6-stat strong {
+    font-size: 22px;
+  }
+  & .s6-page :is(.s6-note, small, .s6-legend) {
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 0;
+  }
+  & .s6-call {
+    font-size: 17px;
+    padding: 5px 12px;
+  }
+  & .s6-math {
+    font-size: clamp(16px, 5.6cqw, 25px);
+    overflow-x: auto;
+  }
+  & .s6-derivation {
+    flex-direction: column;
+    gap: 0;
+  }
+  & .s6-math .katex {
+    display: inline-block;
+  }
+  & .s6-table {
+    font-size: 15px;
+    width: 100%;
+  }
+  & .s6-table :is(td, th) {
+    font-size: 14px;
+    padding: 10px 4px;
+    white-space: normal;
+  }
+  & .s6-table .s6-math {
+    font-size: 15px;
+  }
+  & .s6-controls {
+    gap: 4px;
+    margin-top: 12px;
+  }
+  & .s6-controls label,
+  & .s6-controls output,
+  & .s6-action {
+    font-size: 18px;
+  }
+  & .s6-controls input,
+  & .s6-page button {
+    min-height: 44px;
+  }
+  & .s6-presets button {
+    font-size: 16px;
+    padding: 4px 8px;
+  }
+  & .s6-chart {
+    max-height: none;
+  }
+  & .s6-chart text {
+    font-size: 20px;
+  }
+  & .s6-chart:is([viewBox^="0 0 800"], [viewBox^="0 0 840"], [viewBox^="0 0 780"]) text {
+    font-size: 26px;
+  }
+  & [data-s6="alternatives"] .s6-chart {max-height: 195px}
+  & [data-s6="alternatives"] .s6-chart text {font-size: 16px}
+  & [data-s6="family"] .s6-row:has(.s6-stat) {grid-template-columns: 1fr;}
+}
+
+[data-s6="sample"] .s6-evidence, [data-s6="aftLab"] .s6-evidence {gap: 9px}
+
+[data-s6="refit"] .s6-evidence {gap: 8px}
+[data-s6="refit"] .s6-row h2 {margin-bottom: 4px}
+[data-s6="stretch"] .s6-chart {max-height: 232px}
+[data-s6="stretch"] .s6-evidence {gap: 10px}
+.s6-aft-name {display:block; font: 500 18px var(--mono); color:var(--blue); margin-bottom:8px}
+
+/* Keep the time comparisons aligned with their curves. */
+[data-s6="weibullShape"] .s6-math {font-size: 24px; color: var(--blue)}
+[data-s6="weibullShape"] .s6-call {font-size: 22px}
+[data-s6="weibullSurvival"] .s6-math {font-size: 26px; color: var(--blue)}
+[data-s6="weibullSurvival"] .s6-note {color: var(--ink); font-size: 24px}
+[data-s6="weibullSurvival"] .s6-note .katex {font-size: 1.28em; margin-inline: 6px; color: var(--blue)}
+[data-s6="refit"] .s6-row .s6-note {margin-bottom: 5px}
+[data-s6="stretch"] .s6-stat:last-child strong,
+[data-s6="coefficient"] .s6-stat:last-child strong {color: var(--vermilion)}
+[data-s6="stretch"] .s6-call {font-size: 22px}
+[data-s6="aftLab"] .s6-chart {max-height: 238px}
+[data-s6="aftLab"] .s6-call {font-size: 22px}
+[data-s6="aftCheck"] .s6-row > section {padding-top: 6px}
+[data-s6="aftCheck"] h2 {margin-bottom: 2px; font-size: 25px}
+[data-s6="aftCheck"] .s6-legend {margin-block: -6px 6px}
+:is([data-s6="aftLab"],[data-s6="aftCheck"]) .s6-table :is(td,th) {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 3px;
+  font-size: 21px;
+}
+:is([data-s6="aftLab"],[data-s6="aftCheck"]) .s6-table td:nth-child(2) {color: var(--blue)}
+:is([data-s6="aftLab"],[data-s6="aftCheck"]) .s6-table td:nth-child(3) {color: var(--event-text)}
+[data-s6="aftModel"] .s6-table :is(td,th) {padding: 8px 10px}
+[data-s6="aftModel"] .s6-table td:first-child {color: var(--blue); text-align: center; font-family: Georgia,serif; font-style: italic}
+[data-s6="aftModel"] .s6-math:nth-child(3),
+[data-s6="coefficient"] .s6-math:nth-child(3) {color: var(--blue); font-size: 36px}
+[data-s6="aftModel"] .s6-evidence {gap: 8px}
+.mobile-reader #stage #slide.s6-lesson {
+  & :is([data-s6="aftCheck"], [data-s6="aftLab"]) .s6-table :is(td, th) {padding: 6px 2px; font-size: 13px}
+  & [data-s6="aftCheck"] .s6-legend {margin-block: 4px}
+  & [data-s6="weibullSurvival"] .s6-note .katex {margin-inline: 2px}
+}
+
+[data-s6="refit"] .s6-stat {padding-top: 4px}
+[data-s6="aftCheck"] .s6-chart {max-height: 220px}
+[data-s6="aftCheck"] .s6-body {gap: 14px}
+[data-s6="weibullShape"] .s6-body {gap: 16px}
+[data-s6="weibullShape"] .s6-evidence {gap: 10px}

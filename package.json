@@ -4,8 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "esbuild js/main.js --bundle --format=iife --target=es2022 --loader:.csv=text --outfile=js/deck.js",
+    "test:diagnostics": "node tests/section-seven.cjs",
+    "test:parametric": "node tests/section-six.cjs",
+    "test:cox": "node tests/section-five.cjs",
+    "test:session-two": "node tests/session-two.cjs",
     "test:visual": "node tests/review.cjs",
-    "test": "node --test tests/navigation.test.js tests/calculations.test.js",
+    "test": "node --test tests/navigation.test.js tests/calculations.test.js tests/curriculum.test.js tests/section-five.test.js tests/section-six.test.js tests/section-seven.test.js",
     "test:integration": "node tests/integration.cjs"
   },
   "devDependencies": {

@@ -69,7 +69,7 @@ export function roadmap(s) {
   }
   if (m.reason === "section-end")
     context = "پایان مرور بخش " + ordinal[m.section] + " · " + statuses[sectionStatus(s, m.section)];
-  if (m.reason === "session-start") context = "مرور جلسهٔ اول به پایان رسید · ورود به مدل‌سازی";
+  if (m.reason === "session-start") context = "آغاز جلسهٔ دوم · ورود به مدل‌سازی";
   if (m.reason === "session-end") context = "جلسهٔ اول پایان یافت · پیشرفت این جلسه ثبت شده است";
   if (m.reason === "course-end")
     context = "پایان جلسهٔ دوم · جمع‌بندی برای همهٔ مسیرهای تدریس در دسترس است";
@@ -110,44 +110,7 @@ export function boundary(d) {
       command("NEXT_STEP", "ادامهٔ تدریس") +
       "</div></div>"
     );
-  if (d.kind === "review")
-    return (
-      '<div class="boundary-head"><p>آغاز جلسهٔ دوم · یادآوری کارگاه اول</p><h1>' +
-      d.title +
-      '</h1></div><div class="recall-data"><div><strong>۷۷٫۸٪</strong><span>با کمک مالی</span></div><div><strong>۶۹٫۴٪</strong><span>بدون کمک مالی</span></div><p>بقــای بدون بازداشت در هفتهٔ ۵۲<br>مقایسهٔ خام لگ‌رنک <bdi>p = 0.0501</bdi></p></div><div class="boundary-bottom"><p>آیا تفاوت مشاهده‌شده پس از لحاظ‌کردن سایر ویژگی‌های افراد همچنان باقی می‌ماند؟</p>' +
-      command("NEXT_STEP", "نقشهٔ جلسهٔ دوم") +
-      "</div>"
-    );
-  const cells = [
-        ["مقایسهٔ خام", "۷۷٫۸٪ و ۶۹٫۴٪", "بقــای مشاهده‌شده در دو گروه رُسی در هفتهٔ ۵۲"],
-        [
-          "مدل کاکس",
-          "HR = 0.684",
-          "نسبت مخاطرهٔ کمک مالی پس از تعدیل؛ فرض تناسب را برای هر اثر بررسی کردیم.",
-        ],
-        [
-          "مدل زمان",
-          "TR = 1.31",
-          "در مدل وایبل، زمان متناظر با هر چندک برای دریافت‌کنندهٔ کمک طولانی‌تر است.",
-        ],
-      ];
-  return (
-    '<div class="boundary-head"><p>پایان ' +
-    session.title +
-    "</p><h1>" +
-    d.title +
-    '</h1></div><div class="summary-sequence">' +
-    cells
-      .map(
-        ([a, b, c]) =>
-          "<section><span>" + a + "</span><strong>" + b + "</strong><p>" + c + "</p></section>",
-      )
-      .join("") +
-    '</div><div class="boundary-bottom">' +
-    "<p>پیش‌بینی شرطی را همراه با افق زمانی، ویژگی‌های فرد و محدودیت‌های مدل گزارش کنید.</p>" +
-    command("END_SESSION", "نقشهٔ پایانی دوره", { session: 2 }, "principal") +
-    "</div>"
-  );
+  throw new Error("Unexpected boundary "+d.id);
 }
 
 export function firstSessionActions() {

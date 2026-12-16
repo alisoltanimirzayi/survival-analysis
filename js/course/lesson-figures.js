@@ -19,6 +19,7 @@ import csv from "../../data/rossi.csv";
 
 const raw = d3.csvParse(csv, d3.autoType),
   strata = ["بدون کمک", "با کمک"];
+export { raw as rossiRecords };
 const fmt = (x, n = 4) => fa(x, n);
 const inline = (t) => '<bdi class="lesson-math">' + M(t) + "</bdi>";
 const band = (v, label, other) =>

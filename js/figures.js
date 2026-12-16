@@ -1,4 +1,4 @@
-import { people, km, fa, weibull } from "./calculations.js";
+import { people, km, fa } from "./calculations.js";
 import fit from "../data/rossi-fit.json";
 const blue = "var(--blue)",
   ink = "var(--ink)",
@@ -164,37 +164,6 @@ export function kmFigure(step, decimal, width = 1376) {
     decimal, lastMonth ? "end" : "start", "km-estimate");
   return svg(width, 446, marks, `پیگیری هشت فرد و منحنی کاپلان–مایر؛ بقای برآوردی در ماه ${fa(time)} برابر با ${decimal} است.`);
 }
-export function weibullFigure(kind, k, lambda) {
-  const hazard = kind === "hazard",
-    top = hazard ? 0.5 : 1;
-  const x = scale([0, 12], [59, 440]),
-    y = scale([0, top], [265, 24]);
-  let marks = "";
-  for (const value of [0, top / 2, top])
-    marks +=
-      line(x(0), y(value), x(12), y(value), grid, 1.2) + label(48, y(value) + 6, String(value), "end");
-  for (const time of [0, 4, 8, 12])
-    marks += line(x(time), 265, x(time), 273, ink, 1.2) + label(x(time), 300, time);
-  marks += line(x(0), 265, x(12), 265, ink, 1.5);
-  const start = hazard && k < 1 ? lambda * ((top * lambda) / k) ** (1 / (k - 1)) : 0;
-  const samples = d3.range(401).map((i) => {
-    const t = start + ((12 - start) * i) / 400;
-    return [x(t), y(weibull(t, k, lambda)[kind])];
-  });
-  const d = d3.line()(samples);
-  if (!hazard) marks += `<path d="${d}V265H59Z" fill="${blue}" opacity=".07"/>`;
-  marks += path(d, hazard ? ink : blue, 4.7);
-  if (!hazard) {
-    const sx = x(lambda),
-      sy = y(Math.exp(-1));
-    marks +=
-      line(sx, sy, sx, 265, blue, 1.4, 'stroke-dasharray="4 5"') +
-      circle(sx, sy, 5.5, blue, 'stroke="var(--paper)" stroke-width="2"') +
-      label(sx - 11, sy + 28, "S(λ) ≈ 0.37", "end", "scale-reading");
-  }
-  if (start > 0) marks += path(`M${x(start) - 5} 32L${x(start)} 24L${x(start) + 4} 33`, ink, 2.4);
-  return svg(467, 316, marks, hazard ? "مخاطره بر حسب ماه" : "احتمال بقا بر حسب ماه");
-}
 const variables = {
   fin: "دریافت کمک مالی",
   age: "سن (هر سال)",
@@ -207,8 +176,8 @@ const variables = {
 export function forestFigure(compact = false) {
   const x = d3.scaleLog().domain([0.25, 4]).range(compact ? [32, 478] : [275, 972]);
   const width = compact ? 510 : 1400;
-  const first = compact ? 84 : 94, spacing = compact ? 66 : 58;
-  const bottom = compact ? 508 : 507;
+  const first = compact ? 103 : 94, spacing = compact ? 88 : 58;
+  const bottom = compact ? 653 : 507;
   let marks = "";
   for (const t of [0.25, 0.5, 1, 2, 4]) {
     marks +=
@@ -220,7 +189,7 @@ export function forestFigure(compact = false) {
         t === 1 ? ink : grid,
         t === 1 ? 1.8 : 1,
         t === 1 ? 'stroke-dasharray="5 6"' : "",
-      ) + label(x(t), 540, t);
+      ) + label(x(t), compact ? 685 : 540, t);
   }
   marks += compact ? label(8, 24, "HR  [95% CI]", "start", "table-head") :
     label(144, 33, "HR  [95% CI]", "middle", "table-head") +
@@ -231,21 +200,21 @@ export function forestFigure(compact = false) {
       focus = r.term === "prio",
       c = focus ? blue : ink;
     if (focus)
-      marks += `<rect x="3" y="${y - (compact ? 43 : 25)}" width="${compact ? 504 : 1370}" height="${compact ? 62 : 50}" fill="${blue}" opacity=".065"/>`;
+      marks += `<rect x="3" y="${y - (compact ? 74 : 25)}" width="${compact ? 504 : 1370}" height="${compact ? 86 : 50}" fill="${blue}" opacity=".065"/>`;
     marks +=
       line(x(r.low), y, x(r.high), y, c, 3) +
       line(x(r.low), y - 7, x(r.low), y + 7, c, 2) +
       line(x(r.high), y - 7, x(r.high), y + 7, c, 2) +
       `<rect x="${x(r.hr) - 6.5}" y="${y - 6.5}" width="13" height="13" fill="${c}"/>` +
-      label(compact ? 502 : 1368, y + (compact ? -17 : 7), variables[r.term], "end", "var-name", `style="fill:${c}"`) +
+      label(compact ? 502 : 1368, y + (compact ? -47 : 7), variables[r.term], "end", "var-name", `style="fill:${c}"`) +
       label(
         compact ? 8 : 147,
         y + (compact ? -17 : 6),
-        `${r.hr.toFixed(2)}  [${r.low.toFixed(2)}, ${r.high.toFixed(2)}]`,
+        `${r.hr.toFixed(4)}  [${r.low.toFixed(4)}, ${r.high.toFixed(4)}]`,
         compact ? "start" : "middle",
         "table-value",
         `style="fill:${c}"`,
       );
   });
-  return svg(width, 551, marks, "هفت نسبت مخاطرهٔ تعدیل‌شده با فاصلهٔ اطمینان ۹۵ درصد");
+  return svg(width, compact ? 700 : 551, marks, "هفت نسبت مخاطرهٔ تعدیل‌شده با فاصلهٔ اطمینان ۹۵ درصد");
 }

@@ -25,6 +25,7 @@ const step = (p, label, opts = {}) => ({ points: p, label, step: true, ...opts }
 function curve({
   series = [],
   xmax = 12,
+  ymin = 0,
   ymax = 1,
   yticks,
   xticks,
@@ -33,6 +34,7 @@ function curve({
   width = 912,
   height = 396,
   guides = [],
+  cursor,
   annotatedPoint,
   censorTicks = [],
   area,
@@ -48,7 +50,7 @@ function curve({
     T = 42,
     B = height - 67;
   const x = d3.scaleLinear([0, xmax], [L, R]),
-    y = d3.scaleLinear([0, ymax], [B, T]);
+    y = d3.scaleLinear([ymin, ymax], [B, T]);
   const X = xticks || [0, xmax / 4, xmax / 2, (3 * xmax) / 4, xmax],
     Y = yticks || [0, ymax / 2, ymax];
   const id = "chart-" + ++curve.serial;
@@ -94,6 +96,11 @@ function curve({
     plot += `<path d="${paint(s.points, s.step)}" fill="none" stroke="${c}" stroke-width="${small ? 4 : 4.7}" ${dashed ? 'stroke-dasharray="11 6"' : ""}/>`;
   });
 
+  if (cursor !== undefined) {
+    const cx = x(cursor);
+    plot += line(cx,T,cx,B,muted,1.3,'stroke-dasharray="4 5"');
+    marks += tx(Math.max(L+45,Math.min(cx,R-6)),T-8,fa(cursor), "middle","tick");
+  }
   guides.forEach((g) => {
     const color = g.color || blue;
     plot +=
@@ -211,60 +218,8 @@ const calc = (s) => `<div class="prominent-math" dir="ltr">${M(s)}</div>`;
 const note = (t) => `<p class="figure-note">${t}</p>`;
 const sheet = (head, rows, selectedRow = -1) =>
   `<table class="evidence-table"><thead><tr>${head.map((h) => "<th>" + h + "</th>").join("")}</tr></thead><tbody>${rows.map((row, i) => (i === selectedRow ? '<tr class="ledger-current">' : "<tr>") + row.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("")}</tbody></table>`;
-const seed = () => {
-  let a = 2081;
-  return () => {
-    a = (a * 16807) % 2147483647;
-    return a / 2147483647;
-  };
-};
-const rand = seed();
-const cohort = d3
-  .range(100)
-  .map((i) => ({ high: i < 50, exit: -Math.log(1 - rand()) / (i < 50 ? 0.22 : 0.045) }));
-export function mixture(t) {
-  const live = cohort.filter((p) => p.exit > t),
-    h = live.filter((p) => p.high).length;
-  return { h, n: live.length, rate: (h * 0.22 + (live.length - h) * 0.045) / live.length };
-}
-function frailty(s) {
-  const t = s.simTime,
-    stat = mixture(t);
-  let marks = "";
-  cohort.forEach((p, i) => {
-    const x = 28 + (i % 10) * 32,
-      y = 30 + Math.floor(i / 10) * 31,
-      c = p.exit > t ? (p.high ? blue : ink) : grid;
-    marks += p.high
-      ? `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" fill="${c}"/>`
-      : dot(x, y, 8, c);
-  });
-  const H = (u) =>
-    (0.22 * Math.exp(-0.22 * u) + 0.045 * Math.exp(-0.045 * u)) /
-    (Math.exp(-0.22 * u) + Math.exp(-0.045 * u));
-  return (
-    twin(
-      [
-        "افرادِ باقی‌مانده",
-        svg(345, 345, marks, "ترکیب افراد") + note("مربع آبی، مخاطرهٔ بالاتر　/　دایره، مخاطرهٔ کمتر"),
-      ],
-      [
-        "مخاطرهٔ جمعیت",
-        curve({
-          ...short,
-          xmax: 18,
-          ymax: 0.15,
-          variable: "h(t)",
-          series: [model(H, "مخلوط نظری", { max: 18 })],
-          guides: [{ t, v: H(t) }],
-        }),
-      ],
-    ) +
-    note(`ماه ${fa(t)}　/　${fa(stat.n)} نفر باقی مانده‌اند؛ ${fa(stat.h)} نفر از گروه پرمخاطره‌اند.`)
-  );
-}
-function residualPlot() {
-  const p = analysis.cox.ageResiduals,
+export function residualPlot(points = analysis.cox.ageResiduals, label = "سن") {
+  const p = Array.isArray(points) ? points : analysis.cox.ageResiduals,
     W = 875,
     H = 382,
     x = d3.scaleLinear([0, 52], [70, 840]),
@@ -290,37 +245,10 @@ function residualPlot() {
       W,
       H,
       marks + tx(440, H - 1, "هفتهٔ رویداد", "middle", "fa-label"),
-      "باقیماندهٔ شونفلد مقیاس‌شده برای سن",
-    ) + note("هر نقطه یک رویداد است. خط آبی میانگین چهار بازهٔ سیزده‌هفته‌ای را وصل می‌کند.")
+      "باقیماندهٔ شونفلد مقیاس‌شده برای " + label,
+    ) + note("محور عمودی: باقیماندهٔ مقیاس‌شدهٔ " + label + " · هر نقطه یک رویداد و خط، میانگین چهار بازه است.")
   );
 }
-const phPair = (s) => {
-  const h = (t) => 0.045 + 0.006 * t,
-    H = (t) => 0.045 * t + 0.003 * t * t;
-  return twin(
-    [
-      "مخاطرهٔ لحظه‌ای",
-      curve({
-        ...short,
-        ymax: 0.2,
-        variable: "h(t)",
-        series: [model(h, "گروه مرجع"), model((t) => 1.5 * h(t), "گروه مقایسه")],
-      }),
-    ],
-    [
-      "احتمال بقا",
-      s.step
-        ? curve({
-            ...short,
-            series: [
-              model((t) => Math.exp(-H(t)), "گروه مرجع"),
-              model((t) => Math.exp(-1.5 * H(t)), "گروه مقایسه"),
-            ],
-          })
-        : '<div class="hr-example"><strong>۱٫۵</strong><span>۵۰ درصد مخاطرهٔ بیشتر</span></div>',
-    ],
-  );
-};
 function truncated(step) {
   const x = d3.scaleLinear([0, 12], [80, 700]);
   let p = "";
@@ -348,21 +276,6 @@ function truncated(step) {
     407,
     p + tx(395, 400, "زمان از شروع بیکاری (ماه)", "middle", "fa-label"),
     "مقایسهٔ سانسور راست و ورود تأخیری",
-  );
-}
-function weights(step) {
-  let p = "";
-  [1, 2, 3].forEach((w, i) => {
-    const y = 55 + i * 77;
-    p +=
-      tx(65, y + 7, "ABC"[i], "middle", "tick") +
-      line(108, y, 108 + w * 186, y, step && i === 2 ? blue : ink, 13) +
-      tx(156 + w * 186, y + 7, String(w));
-    if (step && i === 2) p += dot(108 + w * 186, y, 10, red);
-  });
-  return (
-    svg(906, 251, p, "وزن نسبی سه فرد حاضر در مجموعه") +
-    (step ? calc("P(C\\mid R)=3/(1+2+3)=1/2") : note("طول هر خط با وزن نسبی فرد متناسب است."))
   );
 }
 const familyName = { Weibull: "وایبل", LogNormal: "لگ‌نرمال", LogLogistic: "لگ‌لجستیک" };
@@ -464,89 +377,16 @@ export const graphics = {
         ["سانسور راست", "۱۵۰", "۱۶۸"],
       ],
     ),
-  phPair,
-  crossing: () =>
-    curve({
-      variable: "h(t)",
-      ymax: 0.22,
-      series: [model((t) => 0.055 + 0.009 * t, "گروه اول"), model((t) => 0.17 - 0.009 * t, "گروه دوم")],
-    }),
-  base: () =>
-    curve({
-      variable: "h(t)",
-      ymax: 0.22,
-      series: [
-        model((t) => 0.06 + 0.007 * t, "نمایهٔ مرجع"),
-        model((t) => 1.4 * (0.06 + 0.007 * t), "نمایهٔ دوم"),
-      ],
-    }),
-  partial: (s) =>
-    s.step === 2
-      ? calc("L(\\beta)=\\prod_{j}\\frac{e^{X_{(j)}\\beta}}{\\sum_{i\\in R_j}e^{X_i\\beta}}")
-      : weights(s.step),
-  expGomp: () =>
-    curve({
-      variable: "h(t)",
-      ymax: 0.25,
-      series: [model(() => 0.07, "نمایی"), model((t) => 0.07 * Math.exp(0.1 * t), "گومپرتز")],
-    }),
-  aft: (s) => {
-    const med = 4,
-      r = s.tr,
-      F = (t) => Math.exp(-Math.log(2) * (t / med) ** 1.5);
-    return curve({
-      measure: [med, med * r],
-      series: [model(F, "مرجع"), model((t) => F(t / r), "گروه مقایسه")],
-      guides: [
-        { t: med, v: 0.5 },
-        { t: med * r, v: 0.5 },
-      ],
-    });
-  },
-  tails: () => {
-    const phi = (z) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
-    const normalTail = (z) => {
-      let a = Math.abs(z),
-        p = 1 / (1 + 0.2316419 * a),
-        q =
-          phi(a) *
-          p *
-          (0.31938153 + p * (-0.356563782 + p * (1.781477937 + p * (-1.821255978 + p * 1.330274429))));
-      return z >= 0 ? q : 1 - q;
-    };
-    return curve({
-      variable: "h(t)",
-      ymax: 0.4,
-      series: [
-        model(
-          (t) => (t ? phi(Math.log(t / 4) / 0.8) / (0.8 * t * normalTail(Math.log(t / 4) / 0.8)) : 0),
-          "لگ‌نرمال",
-        ),
-        model((t) => ((2 / 4) * (t / 4)) / (1 + (t / 4) ** 2), "لگ‌لجستیک"),
-      ],
-    });
-  },
   fitTable: () =>
     sheet(
       ["خانواده", "AIC", "BIC"],
       Object.entries(analysis.aft).map(([m, v]) => [familyName[m], fa(v.aic, 2), fa(v.bic, 2)]),
     ),
   residual: residualPlot,
-  frailty,
   riskTable: () =>
     sheet(
       ["هفته", ...["۰", "۱۳", "۲۶", "۳۹", "۵۲"]],
       groupname.map((n, i) => [n, ...analysis.groups[i].atRisk.map((x) => fa(x))]),
-    ),
-  phTest: () =>
-    sheet(
-      ["متغیر", "Stata", "Python", "R"],
-      ["age", "wexp", "fin", "prio"].map((k, i) => [
-        k,
-        fa([0.0005, 0.0085, 0.8127, 0.9169][i], 4),
-        fa(analysis.cox.ph[k], 4),
-        fa([0.01010698, 0.04895909, 0.92462668, 0.5145524][i], 4),
-      ]),
     ),
   modelPred: () =>
     sheet(

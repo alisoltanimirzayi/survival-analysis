@@ -25,10 +25,19 @@ print(comparison)
 stopifnot(abs(comparison$chisq-3.83756958)<1e-6)
 
 # Workshop II: adjusted Cox, time trend and predicted curves for matching profiles.
+binary <- c("fin","race","wexp","mar","paro","arrest")
+stopifnot(all(sapply(d[binary],function(x) all(x %in% 0:1))), all(d$age>0),all(d$prio>=0))
+print(sapply(d[c("age","prio")],range))
+simple <- coxph(Surv(week,arrest) ~ fin,data=d,ties="efron")
+print(exp(coef(simple)))
 fit <- coxph(form,data=d,ties="efron",x=TRUE)
+print(coef(fit))
 print(exp(cbind(HR=coef(fit),confint(fit))))
 z <- cox.zph(fit,transform="identity")
 print(z)
+alternative <- coxph(update(form,. ~ . - wexp + strata(wexp)),data=d,ties="efron",x=TRUE)
+print(exp(coef(alternative)))
+print(cox.zph(alternative,transform="identity"))
 # ctype=1 uses Breslow baseline hazard increments, as in lifelines.
 pred <- survfit(fit,newdata=profile,ctype=1)
 print(summary(pred,times=52)$surv)
@@ -37,9 +46,19 @@ stopifnot(max(abs(summary(pred,times=52)$surv-c(.7239622,.8016959)))<1e-5)
 # Compare full likelihoods with identical rows, covariates and ancillary intercepts.
 models <- lapply(c("weibull","lognormal","loglogistic"),function(f)survreg(form,data=d,dist=f))
 names(models) <- c("Weibull","LogNormal","LogLogistic")
+w <- models$Weibull
+print(c(shape=1/w$scale, gamma=coef(w)["fin"], TR=exp(coef(w)["fin"])))
+for (level in c(.9, .5)) {
+  tt <- predict(w, newdata=profile, type="quantile", p=1-level)
+  print(c(survival=level, weeks=tt, ratio=tt[2]/tt[1]))
+}
 for(name in names(models)){
   m <- models[[name]]
+  print(predict(m,newdata=profile,type="quantile",p=.5))
   lp <- predict(m,newdata=profile,type="lp")
+  z104 <- (log(104)-lp[1])/m$scale
+  print(c(extrapolated.S104.no.fin=switch(name,Weibull=exp(-exp(z104)),
+        LogNormal=pnorm(z104,lower.tail=FALSE),LogLogistic=plogis(z104,lower.tail=FALSE))))
   zz <- (log(52)-lp)/m$scale
   s52 <- switch(name,Weibull=exp(-exp(zz)),LogNormal=pnorm(zz,lower.tail=FALSE),
                 LogLogistic=plogis(zz,lower.tail=FALSE))
@@ -55,6 +74,7 @@ if("--plots" %in% commandArgs(trailingOnly=TRUE)){
   plot(km,col=1:2,lty=1:2,xlab="Weeks since release",ylab="Survival")
   plot(km,cumhaz=TRUE,col=1:2,lty=1:2,xlab="Weeks since release",ylab="Cumulative hazard")
   plot(z,var="age")
+  plot(z,var="wexp")
   plot(pred,col=1:2,lty=1:2,xlab="Weeks since release",ylab="Conditional survival")
   dev.off()
   message("Saved ",out)

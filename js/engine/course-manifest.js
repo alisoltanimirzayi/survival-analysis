@@ -1,5 +1,7 @@
+import { sessionTwoSections, registerTwo, conclusion, breakTwo, closeTwo } from "../course/session-two/curriculum.js";
+import { previousLocations, priorCox } from "../course/session-two/locations.js";
 import { recap } from "../course/first-session.js";
-import { intro, units, ending } from "../course/content.js";
+import { intro, units } from "../course/content.js";
 import { sectionDescriptions } from "../course/introduction.js";
 import { anchorSlides } from "../course/anchors.js";
 
@@ -17,17 +19,19 @@ export const examples = {
   design: "طرح‌های مشاهده در مطالعهٔ بیکاری",
   simulation: "داده‌های شبیه‌سازی‌شده",
   training: "مثال دورهٔ مهارت‌آموزی",
+  "cox-model": "مدل فرضی آموزشی",
+  "cox-risk-set": "مجموعهٔ در معرض خطر فرضی",
+  employment: "مثال فرضی · ماه از آغاز بیکاری",
 };
 const memberships = {
   hundred: "study-design study-questions opening duration methods description intro-practice",
   three: "survival-dataset study-clock observed-duration same-duration event-status observation",
   eight: "swimmer risk records life-table km median nelson two-estimators np-exercise",
   model:
-    "survival hazard links ph hr partial crossing nonph contrast conditional-survival param-ph weibull censored-likelihood aft weibull-dual log-families",
+    "survival hazard links",
   rossi:
-    "rossi-introduction uncertainty logrank logrank-formula rossi-cohort setup km-code km-real at-risk-rossi na-code na-real test-code work1-report session-2-review schoenfeld fit-accuracy rossi-cox forest ph-code ph-results adjusted-curves aft-code aic-fit prediction-check final-report session-2-summary",
-  simulation: "mixture",
-  training: "ordering timedep counting",
+    "rossi-introduction uncertainty logrank logrank-formula rossi-cohort setup km-code km-real at-risk-rossi na-code na-real test-code work1-report",
+  training: "ordering",
 };
 const exampleById = Object.fromEntries(
   Object.entries(memberships).flatMap(([k, ids]) => ids.split(" ").map((id) => [id, k])),
@@ -89,14 +93,9 @@ const dependencies = {
   "test-code": ["logrank-formula","na-real"],
   "test-result": ["test-code"],
   "work1-report": ["test-result"],
-  schoenfeld: ["cox", "work1-report"],
-  forest: ["rossi-cox"],
-  "adjusted-curves": ["forest", "ph-results"],
 };
 const optionalReadings = {
-  partial: "درست‌نمایی جزئی",
-  "log-families": "توزیع‌های لگاریتمی",
-  "shared-frailty": "شکنندگی مشترک",
+
 };
 const anchorKinds = [
   "cover",
@@ -105,30 +104,18 @@ const anchorKinds = [
   "chapter",
   "risk",
   "km",
-  "cox",
-  "weibull",
-  "workshop",
-  "forest",
 ];
 const anchorTitles = {
   risk: "مجموعه در معرض خطر",
   km: "منحنی بقا فقط با وقوع رویداد افت می‌کند",
-  cox: "مخاطرهٔ فرد در مدل کاکس چگونه تعیین می‌شود؟",
-  weibull: "پارامتر شکل چگونه رفتار مخاطره را تغییر می‌دهد؟",
-  "rossi-cox": "چه عواملی با زمان تا بازداشت مجدد ارتباط دارند؟",
-  forest: "محکومیت‌های پیشین با مخاطرهٔ بیشترِ بازداشت مجدد همراه‌اند",
 };
 const transitions = [
   "داده‌های تحلیل بقا چگونه سازمان‌دهی می‌شوند و چگونه می‌توان از اطلاعات کامل و ناتمام آن‌ها استفاده کرد؟",
   "چگونه می‌توان بقا و میزان مخاطره تجمعی را برآورد کرد و منحنی‌های بقا را میان گروه‌ها مقایسه کرد؟",
   "این برآوردها و مقایسهٔ گروه‌ها را چگونه در یک مطالعهٔ واقعی بازتولید کنیم؟",
   "اگر دو گروه از نظر سن و سابقه متفاوت باشند، مقایسهٔ خام را چگونه تکمیل کنیم؟",
-  "اگر شکل توزیع زمان را نیز مشخص کنیم، دربارهٔ مدت انتظار چه می‌آموزیم؟",
-  "فرض‌های مربوط به شکل توزیع و ثبات اثرها را چگونه با داده بسنجیم؟",
-  "اکنون کدام بررسی‌ها را هنگام برازش و تفسیر مدل رُسی انجام می‌دهیم؟",
-  "برای گزارش پژوهش، توصیف خام، اثر تعدیل‌شده و احتمال پیش‌بینی‌شده را کنار هم بخوانیم.",
 ];
-const durations = [25, 50, 45, 45, 45, 40, 35, 45];
+const durations = [25, 50, 45, 45, 45, 40, 27, 53];
 function decorate(raw, section, session) {
   const a = raw.original === undefined ? null : anchorSlides[raw.original];
   const d = {
@@ -162,7 +149,7 @@ function boundary(id, title, kind, session, minutes, notes) {
 }
 const introduction = intro.slice(0, -1).map(d => decorate(d, 0, 1));
 const roadmap = decorate(intro.at(-1), 0, 1);
-const synthesis = { ...decorate(ending, 0, 2), minutes: 2 };
+const synthesis = registerTwo(conclusion,0);
 const sections = units.map((rows, i) => {
   const n = i + 1,
     session = n <= 4 ? 1 : 2,
@@ -184,44 +171,23 @@ const sections = units.map((rows, i) => {
     bridge: end.bridge,
   };
 });
+for (const [i,[pages,description,bridge]] of sessionTwoSections.entries()) {
+  const n=i+5, items=pages.map(page=>registerTwo(page,n));
+  items.at(-1).bridge=bridge;
+  sections.push({id:"section-"+n,n,session:2,title:items[0].title,description,minutes:durations[i+4],
+    items,first:items[0].id,last:items.at(-1).id,core:items.map(d=>d.id),bridge});
+}
 const sessions = [1, 2].map((n) => {
   const group = sections.slice((n - 1) * 4, n * 4);
-  const pause = boundary(
-    "break-" + n,
-    "تنفس جلسهٔ " + ordinal[n],
-    "break",
-    n,
-    15,
-    "زمان استراحت را اعلام کنید. تدریس با فرمان مدرس ادامه می‌یابد.",
-  );
-  const summary = boundary(
-    "session-" + n + "-summary",
-    n === 1 ? "از پیگیری ناقص تا مقایسهٔ دو گروه" : "از مقایسهٔ خام تا پیش‌بینی برای یک فرد",
-    "summary",
-    n,
-    n === 1 ? 4 : 3,
-    n === 1
-      ? "با فراگیران مسیر هر مشاهده تا مقایسهٔ رُسی را مرور کنید. جلسهٔ دوم با پرسش تعدیل آغاز می‌شود."
-      : "از فراگیران بخواهید برای هر نتیجه هدف، جامعه و فرض لازم را نام ببرند.",
-  );
-  if (n === 1) Object.assign(summary, {frames:recap,stepNotes:recap.map(f=>f.notes),notes:recap.map(f=>f.notes).join("\n\n"),maxStep:recap.length-1, interactive:true});
-  const review =
-    n === 2
-      ? boundary(
-          "session-2-review",
-          "از تفاوت مشاهده‌شده تا پرسش تعدیل",
-          "review",
-          2,
-          3,
-          "دو برآورد هفتهٔ ۵۲ و نتیجهٔ لگ‌رنک را از کارگاه اول یادآوری کنید. سپس نقشهٔ جلسهٔ دوم را باز کنید.",
-        )
-      : null;
+  const pause = n===1 ? boundary("break-1","تنفس جلسهٔ اول","break",1,15,"زمان استراحت را اعلام کنید. تدریس با فرمان مدرس ادامه می‌یابد.") : registerTwo(breakTwo,0);
+  const summary = n===1 ? boundary("session-1-summary","از پیگیری ناقص تا مقایسهٔ دو گروه","summary",1,4,
+    "با فراگیران مسیر هر مشاهده تا مقایسهٔ رُسی را مرور کنید. جلسهٔ دوم با پرسش تعدیل آغاز می‌شود.") : registerTwo(closeTwo,0);
+  if(n===1) Object.assign(summary,{frames:recap,stepNotes:recap.map(f=>f.notes),notes:recap.map(f=>f.notes).join("\n\n"),maxStep:recap.length-1,interactive:true});
   return {
     id: "session-" + n,
     n,
     title: "جلسهٔ " + ordinal[n],
     sections: group,
-    review,
     pause,
     summary,
     minutes: group.reduce((a, d) => a + d.minutes, pause.minutes),
@@ -231,21 +197,19 @@ const slides = [
   ...introduction,
   roadmap,
   ...sessions.flatMap((s) => [
-    ...(s.review ? [s.review] : []),
     ...s.sections.flatMap((sec, i) => (i === 1 ? [...sec.items, s.pause] : sec.items)),
     s.summary,
   ]),
   synthesis,
 ];
-// Opening, review and synthesis share their adjacent section's time budget.
+// Opening and synthesis share their adjacent section's time budget.
 const chargedBoundaries = new Map([
   [1, [...introduction, roadmap]],
   [4, [sessions[0].summary]],
-  [5, [sessions[1].review]],
   [8, [sessions[1].summary, synthesis]],
 ]);
 for (const section of sections) {
-  if (section.n <= 2) continue; // These lectures allocate time by instructional phase.
+  if (section.n <= 2 || section.n > 5) continue; // These lectures allocate time by instructional phase.
   const items = section.items,
     minutePool =
       section.minutes - (chargedBoundaries.get(section.n) || []).reduce((a, d) => a + d.minutes, 0);
@@ -283,6 +247,14 @@ const mergedPages = {
  "conditional-interval":["hazard-ratio",0],
 };
 export function resolveLessonLocation(id, step = 0) {
+  if (!Object.hasOwn(byId,id) && Object.hasOwn(priorCox,id)) {
+    const slots=priorCox[id]; return slots[Math.min(step,slots.length-1)];
+  }
+  if (!Object.hasOwn(byId,id) && Object.hasOwn(previousLocations,id)) {
+    const slots=previousLocations[id]; return slots[Math.min(step,slots.length-1)];
+  }
+  // Legacy slide 100 had five steps. Its last step linked to the family overview.
+  if (id === "weibull" && step === 4) return {id, step: 1};
   if (id === "conditional-curve") return {id:"hazard", step:step === 0 ? 2 : 3};
   const merged = Object.hasOwn(mergedPages,id) ? mergedPages[id] : null;
   if (merged) return {id:merged[0],step:merged[1]};

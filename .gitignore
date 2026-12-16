@@ -1,5 +1,9 @@
-tests/
+tests/*
+!tests/*.js
+!tests/*.cjs
+!tests/*.py
 previews/
 README.md
+!data/README.md
 
 

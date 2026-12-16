@@ -880,3 +880,11 @@ button.toc-row:disabled:hover { background: transparent; }
 .lesson-evidence .lr-tail { overflow:hidden; }
 .lesson-evidence .lr-tail text { font:20px var(--fa); }
 .lesson-evidence .lr-tail text[fill] { fill:var(--blue); }
+
+/* Keep the longer Persian section names and prompts balanced at reader widths. */
+#slide.chapter:is([data-id="ch5"], [data-id="ch6"], [data-id="ch7"], [data-id="ch8"]) .chapter-copy :is(h1, p) {
+  text-wrap: balance;
+}
+#slide[data-id="ch7"] .chapter-print {
+  width: min(100%, 640px);
+}

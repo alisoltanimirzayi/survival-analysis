@@ -61,6 +61,10 @@ if __name__=="__main__":
     print("Rows / missing values by variable", len(df), df.isna().sum().to_dict())
     print("Week range", (df.week.min(), df.week.max()))
     assert df.week.between(1,52).all() and df[["arrest","fin"]].isin([0,1]).all().all()
+    binary = ["fin","race","wexp","mar","paro","arrest"]
+    assert df[binary].isin([0,1]).all().all()
+    assert df.age.gt(0).all() and df.prio.ge(0).all()
+    print("Observed age and previous convictions ranges",df[["age","prio"]].agg(["min","max"]))
     print(pd.crosstab(df.fin,df.arrest))
     assert set(df.loc[df.arrest==0,"week"])=={52}
     pooled=KaplanMeierFitter(label="All participants").fit(df.week,df.arrest)
@@ -74,10 +78,43 @@ if __name__=="__main__":
     for i,g in enumerate(results["groups"]):
         print(f"fin={i}: n={g['n']}, events={g['events']}, WEEK / KM / N-A / 95% CI",g["curve"][-1])
     print("Log-rank",results["logrank"])
-    print("Identity-time PH test p-values",results["cox"]["ph"])
-    print("Week / adjusted survival for two profiles",results["cox"]["prediction"][-1])
-    print(pd.DataFrame(results["aft"]).T[["trFin","aic","bic","s52"]])
-    print(CoxPHFitter().fit(df,"week","arrest").summary[["exp(coef)","exp(coef) lower 95%","exp(coef) upper 95%"]])
+    simple = CoxPHFitter().fit(df[["week","arrest","fin"]],"week","arrest")
+    print("Assistance alone, HR", simple.hazard_ratios_["fin"])
+    primary = CoxPHFitter().fit(df,"week","arrest")
+    print(primary.summary[["coef","se(coef)","exp(coef)","exp(coef) lower 95%","exp(coef) upper 95%"]])
+    print("Primary model, identity-time PH tests",results["cox"]["ph"])
+    strata_fit = CoxPHFitter().fit(df,"week","arrest",strata=["wexp"])
+    print("Sensitivity model: separate baselines by wexp", strata_fit.summary)
+    strata_ph = proportional_hazard_test(strata_fit,df,time_transform="identity")
+    print("Stratified model, PH tests", strata_ph.summary)
+    if options.export:
+        sensitivity = {"finHR":float(strata_fit.hazard_ratios_["fin"]),
+                       "ageP":float(strata_ph.summary.loc["age","p"])}
+        residual = primary.compute_residuals(df,kind="scaled_schoenfeld")
+        sensitivity["workResiduals"] = np.column_stack(
+            [df.loc[residual.index,"week"], residual.wexp]).tolist()
+        weeks = [0,13,26,39,52,65,78,91,104,117,130,143,156]
+        sensitivity["profileCurves"] = {}
+        for family in [WeibullAFTFitter,LogNormalAFTFitter,LogLogisticAFTFitter]:
+            fitted = family().fit(df,"week","arrest")
+            survival = fitted.predict_survival_function(PROFILES,times=weeks[1:])
+            name = family.__name__.replace("AFTFitter","")
+            sensitivity["profileCurves"][name] = [[0,1,1]] + [
+                [int(t), *row.tolist()] for t,row in survival.iterrows()]
+        (ROOT/"data/rossi-stratified.json").write_text(json.dumps(sensitivity,indent=2)+"\n")
+    print("Primary model, week / adjusted survival for two profiles",results["cox"]["prediction"][-1])
+    weibull = WeibullAFTFitter().fit(df, "week", "arrest")
+    shape = np.exp(weibull.params_["rho_", "Intercept"])
+    gamma = weibull.params_["lambda_", "fin"]
+    print("Weibull shape, assistance coefficient, time ratio", shape, gamma, np.exp(gamma))
+    for level in (0.9, 0.5):
+        times = weibull.predict_percentile(PROFILES, p=level)
+        print("Survival level / weeks without and with aid / ratio", level, *times, times.iloc[1]/times.iloc[0])
+    print(pd.DataFrame(results["aft"]).T[["trFin","ll","aic","bic","s52","median"]].to_string())
+    for fitted in [weibull, LogNormalAFTFitter().fit(df,"week","arrest"),
+                   LogLogisticAFTFitter().fit(df,"week","arrest")]:
+        print(type(fitted).__name__, "without aid, S(52) and extrapolated S(104)",
+              fitted.predict_survival_function(PROFILES, times=[52,104]).iloc[:,0].tolist())
     if options.export:
         (ROOT/"data/rossi-analysis.json").write_text(json.dumps(results,indent=2,allow_nan=False)+"\n")
     if options.plots or options.plot_file:

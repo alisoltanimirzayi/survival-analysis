@@ -32,9 +32,9 @@ const figures={
   diagnosticPair:()=>'<div class="cox-twins">'+[["سن",cox.ageResiduals],["سابقهٔ کار",stratified.workResiduals]].map(([label,points])=>'<section><h3>'+label+'</h3>'+residualPlot(points,label)+'</section>').join("")+'</div>',
   stratified:()=>sheet(["مدل کاکس","نسبت مخاطرهٔ کمک","مقدار p برای سن"],[
     ["یک میزان پایه",fa(hr.hr,4),fa(cox.ph.age,5)],["دو میزان پایه بر حسب سابقهٔ کار",fa(stratified.finHR,4),fa(stratified.ageP,5)]])+
-    note("در هر مدل برای کمک مالی یک ضریب داریم. ستون آخر نتیجهٔ آزمون تناسب برای سن در پایتون است."),
+    note("در هر مدل برای کمک مالی یک ضریب داریم. مقدار p برای سن را با پایتون (lifelines) و بدون تبدیل هفتهٔ رویداد محاسبه کرده‌ایم."),
   profile52:()=>graphics.profile()+sheet(["بقای هفتهٔ ۵۲",...groupLabels],[
-    ["کاپلان–مایر · دو گروه",...pair(raw,1)],["کاکس · دو نمونه",...pair(c52)]
+    ["کاپلان–مایر · دو گروه واقعی",...pair(raw,1)],["کاکس · دو حالت فرضی",...pair(c52)]
   ]),
   aftResult:()=>sheet(["خروجی مدل وایبل","برآورد"],[
     ["پارامتر شکل مشترک",fa(shape,4)],["ضریب کمک مالی",fa(Math.log(w.trFin),4)]
@@ -63,10 +63,10 @@ const figures={
     sheet(["هفته",...Object.values(names)],[52,104].map(t=>[fa(t),...Object.keys(names).map(m=>pct(stratified.profileCurves[m].find(r=>r[0]===t)[1]))])),
   reportRossi:()=>sheet(["مقایسه با گروه بدون کمک","نتیجه"],[
     ["کاکس · نسبت مخاطره",fa(hr.hr,4)+" با فاصلهٔ اطمینان ۹۵٪ از "+fa(hr.low,4)+" تا "+fa(hr.high,4)],
-    ["بقای هفتهٔ ۵۲ در دو گروه","با کمک "+pct(raw[1],1)+" و بدون کمک "+pct(raw[0],1)],
-    ["کاکس · بقای دو نمونهٔ ۲۵ ساله در هفتهٔ ۵۲","با کمک "+pct(c52[1])+" و بدون کمک "+pct(c52[0])],
+    ["کاپلان–مایر · بقای خام دو گروه در هفتهٔ ۵۲","با کمک "+pct(raw[1],1)+" و بدون کمک "+pct(raw[0],1)],
+    ["کاکس · بقای دو نمونهٔ فرضی در هفتهٔ ۵۲","با کمک "+pct(c52[1])+" و بدون کمک "+pct(c52[0])],
     ["وایبل · نسبت زمان",fa(w.trFin,3)+" یعنی انتظار "+pct(w.trFin-1,1)+" طولانی‌تر در گروه کمک برای رسیدن به بقای یکسان."]
-  ])+note("هر دو میانهٔ وایبل از ۵۲ هفته بیشترند. برآورد آن‌ها به شکل فرضی منحنی پس از پایان پیگیری وابسته است."),
+  ])+note("هر دو میانهٔ وایبل برون‌یابی‌اند، چون پیگیری در هفتهٔ ۵۲ پایان یافت."),
 };
 function evidence(frame,s){
   const e=frame.evidence;
@@ -79,13 +79,19 @@ function evidence(frame,s){
   if(e.heads) return sheet(e.heads,e.rows);
   return '<blockquote class="second-question">'+e.question+'</blockquote>';
 }
+function calculation(evidence,lang){
+  const block={profile52:"06B",aftTimes:"07B",withinFollowup:"09",tailPrediction:"09"}[evidence];
+  if(!block)return "";
+  return '<button class="rossi-calc" data-supplement="'+block+'" aria-haspopup="dialog">کد محاسبه · <bdi>'+block+' · '+lang+'</bdi></button>';
+}
 export function secondPage(d,s,codePage){
   const f=d.frames[s.step];
   if(f.evidence==="diagnosticPair") return '<div class="second-forest diagnostic-wide"><h1>'+f.heading+'</h1><p>'+f.reading+'</p><figure>'+figures.diagnosticPair(s)+'</figure></div>';
   if(f.evidence==="forestAll") return '<div class="second-forest"><h1>'+f.heading+'</h1><p>'+f.reading+'</p><figure>'+forestFigure(s.mobile)+'</figure></div>';
-  if(f.evidence.code) return codePage({title:f.heading,body:f.reading,code:f.evidence.code},s);
+  if(f.evidence.code) return codePage({title:f.heading,body:f.reading,block:f.evidence.block,code:f.evidence.code},s);
   return '<div class="cox-page second-page" data-workshop-view="'+(typeof f.evidence==="string" ? f.evidence : "table")+'"><header><p class="cox-group">'+d.title+'</p><h1>'+f.heading+'</h1></header>'+
     '<div class="cox-spread"><figure data-second-evidence>'+evidence(f,s)+'</figure><aside><p>'+f.reading+'</p>'+
+    calculation(f.evidence,s.lang)+
     (f.extra?'<details class="second-extra"><summary>مطالعهٔ تکمیلی · '+f.extra[0]+'</summary><p>'+f.extra[1]+'</p></details>':'')+
     '</aside></div></div>';
 }

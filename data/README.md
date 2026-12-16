@@ -15,6 +15,15 @@
 
 **Workshop I study design.** Financial assistance was assigned at random. All 318 recorded censorings occur at week 52. The nine-column workshop CSV is the lifelines version. [Fox, study and variable descriptions](https://stat.ethz.ch/education/semesters/ss2011/seminar/fox.pdf)
 
+### Classroom downloads
+
+Save both files from [the workshop](../index.html#rossi-verify) in one folder. Open a fresh session in that folder. Choose **one** route.
+
+- Run only workshop II with `do rossi.do 2` in Stata 17+ or `python rossi.py --session-two` or `Rscript rossi.R --session-two` in a terminal. Omit the argument to run both workshops. Stata stops if the active dataset is nonempty.
+- Alternatively, copy each block in order in the same session, including 06B, 07B and 09 next to the tables. Run the entire Stata selection in the Do-file Editor so local macros remain available. Run 09 just once.
+
+Only Python's explicit `--export` rebuilds slide JSON. It uses the repository CSV even if the working folder also contains a CSV. After editing a script, run `npm run build` to refresh the classroom blocks and bundle. On Windows run `npm run test:downloads` with Chrome, Python, R and Stata installed. Set CHROME_PATH, RSCRIPT_PATH and STATA_PATH for nonstandard installations.
+
 ### Session two replication
 
 Run `python workshops/rossi.py --export` from the course root with pandas, NumPy and lifelines installed. Run `Rscript workshops/rossi.R` there with the survival package. For Stata 17 or later, save your work, start a fresh session in the data folder and run `do "../workshops/rossi.do"`. The preserved first-workshop-only Stata file is `workshops/rossi-session-1.do`.

@@ -120,10 +120,20 @@ function chapter(d) {
   const print = [1,2].includes(d.section) ? "" : `<div class="chapter-print">${chapterArt(d.section)}</div>`;
   return `<div class="chapter-number shared-num">${fa(d.section).padStart(2, "۰")}</div><div class="chapter-copy"><span>بخش ${sectionName[d.section]}</span><h1 class="shared-title">${title}</h1>${(d.introduction || []).map(text=>`<p>${text}</p>`).join("")}<p>${d.question}</p></div>${print}`;
 }
+function workshopStart(lang) {
+  const [setup, run, editor] = {
+    Stata:["در Stata 17 یا جدیدتر از <bdi>File → Change Working Directory</bdi> استفاده کنید.", "do rossi.do 2", "Do-file Editor"],
+    Python:["پایانه را در پوشهٔ دو فایل باز کنید. برای Python 3 بسته‌های pandas، numpy و lifelines لازم‌اند.", "python rossi.py --session-two", "Jupyter"],
+    R:["با بستهٔ survival در RStudio از <bdi>Session → Set Working Directory</bdi> استفاده کنید.", "Rscript rossi.R --session-two", "RStudio"]
+  }[lang];
+  return '<div class="rossi-start">'+setup+
+    '<div><strong>اجرای یک‌جا</strong> در '+(lang==="Stata"?"پنجرهٔ فرمان":"پایانهٔ همین پوشه")+'<code dir="ltr">'+run+'</code></div>'+
+    '<div><strong>گام‌به‌گام</strong> در <bdi>'+editor+'</bdi> قطعه‌ها را از همین‌جا به‌ترتیب اجرا کنید.</div></div>';
+}
 function codePage(d, s) {
   const lines = d.code[s.lang],
     lang = s.lang.toLowerCase();
-  return `<div class="work-body full-code"><section class="coding"><div class="tabs" dir="ltr" aria-label="زبان نرم‌افزار">${["Stata", "Python", "R"].map((k) => `<button data-lang="${k}" aria-pressed="${s.lang === k}">${k}</button>`).join("")}</div><div class="code-print" dir="ltr"><div class="code-group active">${lines.map((l, i) => `<div class="code-line"><i>${String(i + 1).padStart(2, "0")}</i><code>${hljs.highlight(l, { language: lang }).value}</code></div>`).join("")}</div></div></section><div class="work-copy"><span class="subhead">کارگاه رُسی <bdi>Rossi</bdi></span><h1>${d.title}</h1><p>${d.body}</p></div></div>`;
+  return `<div class="work-body full-code"><section class="coding"><div class="tabs" dir="ltr" aria-label="زبان نرم‌افزار">${["Stata", "Python", "R"].map((k) => `<button data-lang="${k}" aria-pressed="${s.lang === k}">${k}</button>`).join("")}</div><div class="code-print" dir="ltr"><div class="code-group active">${lines.map((l, i) => `<div class="code-line"><i>${String(i + 1).padStart(2, "0")}</i><code>${hljs.highlight(l, { language: lang }).value}</code></div>`).join("")}</div></div></section><div class="work-copy"><span class="subhead">کارگاه رُسی <bdi>Rossi</bdi>${d.block ? " · قطعهٔ <bdi>"+d.block+"</bdi>" : ""}</span><h1>${d.title}</h1><p>${d.body}</p>${d.block==="01" ? workshopStart(s.lang) : ""}</div></div>`;
 }
 function renderBody(d, s) {
   if (d.kind === "chapter") return chapter(d);
@@ -175,7 +185,7 @@ function workshopDownload(lang) {
   if (!sessionTwoOpen && lang === "Stata")
     return '<a download href="workshops/rossi-session-1.do">کد کارگاه اول</a>';
   if (sessionTwoOpen)
-    return '<a download href="workshops/rossi.' + ext + '">' + (sessionTwoOpen ? "کد کامل" : "کد کارگاه اول") + '</a>';
+    return '<a download href="workshops/rossi.' + ext + '">کد کامل</a>';
 
   const script = course.sessions[0].sections.flatMap(section => section.items)
     .filter(slide => slide.kind === "code")

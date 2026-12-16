@@ -1,4 +1,7 @@
-"""Both Rossi workshops. Run normally for results, or with --export to rebuild slide data."""
+"""From the CSV folder: python rossi.py --session-two
+Both workshops: python rossi.py. In the course only: --export rebuilds slide data.
+Requires pandas, numpy and lifelines. Optional plots require matplotlib.
+"""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +11,9 @@ from lifelines import (CoxPHFitter, KaplanMeierFitter, NelsonAalenFitter,
                       WeibullAFTFitter, LogNormalAFTFitter, LogLogisticAFTFitter)
 from lifelines.statistics import logrank_test, proportional_hazard_test
 
-ROOT = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parent
+OUTPUT = HERE.parent / "data"
+IN_PROJECT = HERE.name == "workshops" and (HERE.parent / "js/main.js").is_file()
 TERMS = ["fin","age","race","wexp","mar","paro","prio"]
 PROFILES = pd.DataFrame([dict(fin=f,age=25,race=1,wexp=1,mar=0,paro=1,prio=3) for f in (0,1)])
 
@@ -56,8 +61,23 @@ if __name__=="__main__":
     parser.add_argument("--export",action="store_true")
     parser.add_argument("--plots",action="store_true",help="Draw both workshops in a four-panel figure")
     parser.add_argument("--plot-file",type=Path,help="Save the workshop figure at this path")
+    parser.add_argument("--session-two",action="store_true",help="Run just the second workshop")
     options=parser.parse_args()
-    df=pd.read_csv(ROOT/"data/rossi.csv")
+    # Step 01 Keep the student's input independent of the developer export destination.
+    if options.export and not IN_PROJECT:
+        parser.error("--export requires the course repository")
+    paths = [Path.cwd() / "rossi.csv"]
+    if IN_PROJECT:
+        paths.append(OUTPUT / "rossi.csv")
+    if options.export:
+        paths = [OUTPUT / "rossi.csv"]
+    source = next((p for p in paths if p.is_file()), None)
+    if source is None:
+        parser.error("Missing rossi.csv. Put it beside the code. Checked: " + " ; ".join(map(str, paths)))
+    print("Reading", source)
+    df = pd.read_csv(source)
+    if list(df.columns) != ["week","arrest", *TERMS] or len(df)!=432 or df.arrest.sum()!=114 or df.isna().any().any():
+        parser.error("Expected the complete nine-column Rossi CSV (432 rows, 114 events)")
     print("Rows / missing values by variable", len(df), df.isna().sum().to_dict())
     print("Week range", (df.week.min(), df.week.max()))
     assert df.week.between(1,52).all() and df[["arrest","fin"]].isin([0,1]).all().all()
@@ -65,32 +85,99 @@ if __name__=="__main__":
     assert df[binary].isin([0,1]).all().all()
     assert df.age.gt(0).all() and df.prio.ge(0).all()
     print("Observed age and previous convictions ranges",df[["age","prio"]].agg(["min","max"]))
-    print(pd.crosstab(df.fin,df.arrest))
-    assert set(df.loc[df.arrest==0,"week"])=={52}
-    pooled=KaplanMeierFitter(label="All participants").fit(df.week,df.arrest)
-    print("Pooled survival at weeks 26 and 52", pooled.predict([26,52]).to_dict())
-    print("Pooled median", pooled.median_survival_time_)
-    for f,g in df.groupby("fin"):
-        fit=KaplanMeierFitter().fit(g.week,g.arrest)
-        print("Group / survival at weeks 26 and 52", f, fit.predict([26,52]).to_dict())
-        print("At risk before 0,13,26,39,52", [sum(g.week>=w) for w in [0,13,26,39,52]])
-    results=analyse(df)
-    for i,g in enumerate(results["groups"]):
-        print(f"fin={i}: n={g['n']}, events={g['events']}, WEEK / KM / N-A / 95% CI",g["curve"][-1])
-    print("Log-rank",results["logrank"])
-    simple = CoxPHFitter().fit(df[["week","arrest","fin"]],"week","arrest")
-    print("Assistance alone, HR", simple.hazard_ratios_["fin"])
-    primary = CoxPHFitter().fit(df,"week","arrest")
-    print(primary.summary[["coef","se(coef)","exp(coef)","exp(coef) lower 95%","exp(coef) upper 95%"]])
-    print("Primary model, identity-time PH tests",results["cox"]["ph"])
-    strata_fit = CoxPHFitter().fit(df,"week","arrest",strata=["wexp"])
-    print("Sensitivity model: separate baselines by wexp", strata_fit.summary)
-    strata_ph = proportional_hazard_test(strata_fit,df,time_transform="identity")
-    print("Stratified model, PH tests", strata_ph.summary)
+    if not options.session_two or options.plots or options.plot_file:
+        pooled=KaplanMeierFitter(label="All participants").fit(df.week,df.arrest)
+        print("Pooled survival at weeks 26 and 52", pooled.predict([26,52]).to_dict())
+        print("Pooled median", pooled.median_survival_time_)
+        for f,g in df.groupby("fin"):
+            fit=KaplanMeierFitter().fit(g.week,g.arrest)
+            print("Group / survival at weeks 26 and 52", f, fit.predict([26,52]).to_dict())
+            print("At risk before 0,13,26,39,52", [sum(g.week>=w) for w in [0,13,26,39,52]])
+        results=analyse(df)
+        print("Log-rank",results["logrank"])
+    elif options.export:
+        results=analyse(df)
+
+    # Workshop II
+    # [02] Counts and raw week-52 survival
+    print(pd.crosstab(df.fin, df.arrest))
+    print(df.loc[df.arrest == 0, 'week'].unique())
+    assert df.loc[df.arrest == 0,'week'].eq(52).all()
+    print(1 - df.groupby('fin').arrest.mean())
+    # [end]
+
+    # [03] Cox models: simple and adjusted
+    simple = CoxPHFitter().fit(
+        df[['week','arrest','fin']], 'week','arrest')
+    fit = CoxPHFitter().fit(df,'week','arrest')
+    print(simple.hazard_ratios_['fin'])
+    print(fit.summary.to_string())
+    # [end]
+
+    # [04] PH checks: untransformed event weeks
+    from lifelines.statistics import (
+        proportional_hazard_test as ph_test)
+    z = ph_test(fit, df, time_transform='identity')
+    print(z.summary.loc[['age','wexp','fin']])
+    res = fit.compute_residuals(
+        df, 'scaled_schoenfeld')
+    # [end]
+
+    # [05] Separate baselines by work experience
+    alt = CoxPHFitter().fit(
+        df,'week','arrest',strata=['wexp'])
+    print(alt.hazard_ratios_['fin'])
+    check = ph_test(alt, df, time_transform='identity')
+    print(check.summary.loc['age'])
+    # [end]
+
+    # [06] Primary Cox predictions: fin=0, then fin=1
+    profiles = pd.DataFrame(dict(
+        fin=[0,1], age=25, race=1, wexp=1,
+        mar=0, paro=1, prio=3))
+    pred = fit.predict_survival_function(profiles)
+    # [end]
+
+    # [06B] Week 52: Breslow increments with Efron coefficients
+    print('Cox S52, fin 0 / 1:', *pred.loc[52])
+    # [end]
+
+    # [07] Weibull AFT: shape, coefficient and time ratio
+    from lifelines import WeibullAFTFitter
+    w = WeibullAFTFitter().fit(df,'week','arrest')
+    k = np.exp(w.params_['rho_', 'Intercept'])
+    g = w.params_['lambda_', 'fin']
+    print('Shape, coefficient, TR:', k,g,np.exp(g))
+    # [end]
+
+    # [07B] Weeks at survival 90% and 50%, fin=0 then fin=1
+    for s in (0.9, 0.5):
+        weeks = w.predict_percentile(profiles, p=s)
+        print('S=', s, 'weeks:', *weeks)
+    # [end]
+
+    # [08] Compare full likelihoods on the time scale: -2 log L, AIC, BIC
+    from lifelines import (
+        LogNormalAFTFitter, LogLogisticAFTFitter)
+    models = [w, LogNormalAFTFitter(),
+              LogLogisticAFTFitter()]
+    for m in models:
+        m.fit(df,'week','arrest')
+        dev = -2*m.log_likelihood_
+        print(type(m).__name__, dev, m.AIC_,
+              dev + 9*np.log(len(df)))
+    # [end]
+
+    # [09] Model survival at weeks 52 and 104 (extrapolated), fin=0 then fin=1
+    for m in models:
+        print(type(m).__name__, 'fin 0 / 1')
+        print(m.predict_survival_function(
+            profiles, times=[52,104]).to_string())
+    # [end]
     if options.export:
-        sensitivity = {"finHR":float(strata_fit.hazard_ratios_["fin"]),
-                       "ageP":float(strata_ph.summary.loc["age","p"])}
-        residual = primary.compute_residuals(df,kind="scaled_schoenfeld")
+        sensitivity = {"finHR":float(alt.hazard_ratios_["fin"]),
+                       "ageP":float(check.summary.loc["age","p"])}
+        residual = fit.compute_residuals(df,kind="scaled_schoenfeld")
         sensitivity["workResiduals"] = np.column_stack(
             [df.loc[residual.index,"week"], residual.wexp]).tolist()
         weeks = [0,13,26,39,52,65,78,91,104,117,130,143,156]
@@ -101,22 +188,8 @@ if __name__=="__main__":
             name = family.__name__.replace("AFTFitter","")
             sensitivity["profileCurves"][name] = [[0,1,1]] + [
                 [int(t), *row.tolist()] for t,row in survival.iterrows()]
-        (ROOT/"data/rossi-stratified.json").write_text(json.dumps(sensitivity,indent=2)+"\n")
-    print("Primary model, week / adjusted survival for two profiles",results["cox"]["prediction"][-1])
-    weibull = WeibullAFTFitter().fit(df, "week", "arrest")
-    shape = np.exp(weibull.params_["rho_", "Intercept"])
-    gamma = weibull.params_["lambda_", "fin"]
-    print("Weibull shape, assistance coefficient, time ratio", shape, gamma, np.exp(gamma))
-    for level in (0.9, 0.5):
-        times = weibull.predict_percentile(PROFILES, p=level)
-        print("Survival level / weeks without and with aid / ratio", level, *times, times.iloc[1]/times.iloc[0])
-    print(pd.DataFrame(results["aft"]).T[["trFin","ll","aic","bic","s52","median"]].to_string())
-    for fitted in [weibull, LogNormalAFTFitter().fit(df,"week","arrest"),
-                   LogLogisticAFTFitter().fit(df,"week","arrest")]:
-        print(type(fitted).__name__, "without aid, S(52) and extrapolated S(104)",
-              fitted.predict_survival_function(PROFILES, times=[52,104]).iloc[:,0].tolist())
-    if options.export:
-        (ROOT/"data/rossi-analysis.json").write_text(json.dumps(results,indent=2,allow_nan=False)+"\n")
+        (OUTPUT/"rossi-stratified.json").write_text(json.dumps(sensitivity,indent=2)+"\n")
+        (OUTPUT/"rossi-analysis.json").write_text(json.dumps(results,indent=2,allow_nan=False)+"\n")
     if options.plots or options.plot_file:
         import matplotlib.pyplot as plt
         fig, axes=plt.subplots(2,2,figsize=(11,8),constrained_layout=True)

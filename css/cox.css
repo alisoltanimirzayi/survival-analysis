@@ -168,3 +168,15 @@
 
 body:not(.mobile-reader) #slide[data-id="aic-fit"] .full-code .code-line {line-height:1.55}
 body:not(.mobile-reader) #slide[data-id="aic-fit"] .code-print {padding-top:32px}
+
+/* Workshop II */
+.rossi-start {font-size:23px;line-height:1.55;margin-top:16px;border-top:1px solid var(--muted);padding-top:12px}
+.rossi-start div {margin-top:9px}
+.rossi-start strong {color:var(--blue);margin-inline-end:.4em}
+.rossi-start code {display:block;text-align:left;font: .94em/1.5 var(--mono);color:var(--blue)}
+.rossi-calc {display:block;margin-top:1em;font-size:23px;color:var(--blue);border-bottom:1px solid currentColor;padding:.25em 0}
+body:not(.mobile-reader) #panel:has(.rossi-snippet) {width:min(980px,92vw);max-height:92vh}
+#panel:has(.rossi-snippet) [data-copy] {margin-block:.45em;color:var(--blue);border-bottom:1px solid currentColor}
+.rossi-snippet {text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:54vh;max-width:100%;font:clamp(13px,1.3vw,18px)/1.6 var(--mono);padding:.8em;background:#eeeae2;color:#151515;user-select:text}
+.mobile-reader :is(.rossi-calc,.rossi-start) {font-size:16px}
+body:not(.mobile-reader) #slide[data-id="rossi-verify"][data-step="0"] .work-copy p {margin-top:12px;font-size:25px}

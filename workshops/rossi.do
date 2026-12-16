@@ -1,24 +1,29 @@
-** Save active work first. Start Stata in the data folder containing rossi.csv.
-** To run a line or all the lines at once, select them
-** And then click Ctrl + D
-
-
-
-* ========================= *
-*							*
-*		Prepare Data		*
-*	  Import CSV File		*
-*							*
-* =========================	*
-
-// Declare Version
+* In a fresh session, set the working folder to the folder containing rossi.csv.
+* Workshop II only: do rossi.do 2     Both workshops: do rossi.do
 version 17.0
-clear all
+args workshop
+* Step 01 Read the CSV without dropping anyone's active data.
+pwd
+capture confirm file "rossi.csv"
+if _rc {
+    display as error "Missing rossi.csv. Put the CSV beside the code. Checked: `c(pwd)'/rossi.csv"
+    exit 601
+}
+if c(k)>0 | c(N)>0 {
+    display as error "Data already in memory. Save your data and start a fresh Stata session."
+    exit 4
+}
+import delimited using "rossi.csv"
+assert _N==432
+assert inrange(week,1,52)
+foreach v in arrest fin race wexp mar paro {
+    assert inlist(`v',0,1)
+}
+assert !missing(age,prio)
+count if arrest==1
+assert r(N)==114
 
-// Import CSV File
-import delimited "rossi.csv", clear
-
-
+if "`workshop'"!="2" {
 // Check Data Attributes
 count
 misstable summarize, all
@@ -66,76 +71,122 @@ sts list, by(fin) at(26 52) cumhaz
 sts test fin, logrank
 display %9.6f chi2tail(1, r(chi2))
 
-* Workshop II. Continue with the same participants and time origin.
-assert _N == 432
-assert inrange(week,1,52)
-foreach v in arrest fin race wexp mar paro {
-    assert inlist(`v',0,1)
 }
-assert !missing(age,prio)
-count if arrest==1
-assert r(N)==114
-local terms fin age race wexp mar paro prio
+else {
+    stset week, failure(arrest==1)
+    stdescribe
+}
+
+* Workshop II. Run each numbered block as a unit.
+* [02] Counts and raw week-52 survival
+count
+tabulate fin arrest, missing
+summarize week if arrest == 0
+assert week == 52 if arrest == 0
+generate free52 = 1-arrest
+tabstat free52, by(fin) format(%9.6f)
+* [end]
+
+* [03] Cox models: simple and adjusted
 stcox fin, efron
-stcox `terms', efron
+stcox fin age race wexp mar paro prio, efron
 estimates store primary
+lincom fin, eform
+* [end]
+
+* [04] PH checks: untransformed event weeks
 estat phtest, detail
 estat phtest, plot(age)
 estat phtest, plot(wexp)
-stcurve, survival at1(fin=0 age=25 race=1 wexp=1 mar=0 paro=1 prio=3) at2(fin=1 age=25 race=1 wexp=1 mar=0 paro=1 prio=3)
-* Compute Breslow baseline increments explicitly with the fitted Efron coefficients.
-predict double xb, xb
-gen double score=exp(xb)
+* [end]
+
+* [05] Separate baselines by work experience
+stcox fin age race mar paro prio, ///
+    strata(wexp) efron
+estat phtest, detail
+* [end]
+
+* [06] Primary Cox predictions: fin=0, then fin=1
+estimates restore primary
+stcurve, survival ///
+ at1(fin=0 age=25 race=1 wexp=1 ///
+     mar=0 paro=1 prio=3) ///
+ at2(fin=1 age=25 race=1 wexp=1 ///
+     mar=0 paro=1 prio=3)
+* [end]
+
+* [06B] Week 52: Breslow increments with Efron coefficients
+estimates restore primary
+tempvar xb risk
+predict double `xb', xb
+generate double `risk'=exp(`xb')
 scalar H52=0
-levelsof week if arrest==1, local(times)
+quietly levelsof week if arrest==1, local(times)
 foreach t of local times {
     quietly count if week==`t' & arrest==1
     local events=r(N)
-    quietly summarize score if week>=`t', meanonly
+    quietly summarize `risk' if week>=`t', meanonly
     scalar H52=H52+`events'/r(sum)
 }
 forvalues f=0/1 {
-    display "S(52) fin=" `f' ": " exp(-H52*exp(_b[fin]*`f'+25*_b[age]+_b[race]+_b[wexp]+_b[paro]+3*_b[prio]))
+    scalar lp52=_b[fin]*`f'+25*_b[age]+_b[race] ///
+        +_b[wexp]+_b[paro]+3*_b[prio]
+    display "S(52) fin=" `f' ": " exp(-H52*exp(lp52))
 }
-stcox fin age race mar paro prio, strata(wexp) efron
-estat phtest, detail
-gen double log_event_time=arrest*ln(week)
-quietly summarize log_event_time, meanonly
-scalar jacobian=r(sum)
+* [end]
+
+* [07] Weibull AFT: shape, coefficient and time ratio
+streg fin age race wexp mar paro prio, ///
+    distribution(weibull) time
+estimates store aftW
+display "Weibull shape: " exp(_b[/ln_p])
+display "Coefficient: " _b[fin]
+display "Time ratio: " exp(_b[fin])
+* [end]
+
+* [07B] Weeks at survival 90% and 50%, fin=0 then fin=1
+estimates restore aftW
+scalar shape8=exp(_b[/ln_p])
+foreach s in .90 .50 {
+    forvalues f=0/1 {
+        scalar lp8=_b[_cons]+_b[fin]*`f'+25*_b[age] ///
+            +_b[race]+_b[wexp]+_b[paro]+3*_b[prio]
+        display "S=" `s' " fin=" `f' " weeks: " ///
+            exp(lp8)*(-ln(`s'))^(1/shape8)
+    }
+}
+* [end]
+
+* [08] Compare full likelihoods on the time scale: -2 log L, AIC, BIC
+tempvar le8
+generate double `le8'=arrest*ln(week)
+quietly summarize `le8', meanonly
+scalar j8=r(sum)
+foreach f in weibull lognormal loglogistic {
+    local opt=cond("`f'"=="weibull","time","")
+    streg fin age race wexp mar paro prio, ///
+        distribution(`f') `opt' tratio
+    scalar d8 = -2*(e(ll)-j8)
+    display "`f' " d8 " " d8+18 " " d8+9*ln(e(N))
+}
+* [end]
+
+* [09] Model survival at weeks 52 and 104 (extrapolated), fin=0 then fin=1
 foreach family in weibull lognormal loglogistic {
-    local metric ""
-    if "`family'" == "weibull" local metric "time"
-    streg `terms', distribution(`family') `metric' tratio
-    display "TR for assistance: " exp(_b[fin])
-    scalar ll_time=e(ll)-jacobian
-    scalar p=e(rank)
-    display "Full time-scale AIC: " -2*ll_time+2*p " BIC: " -2*ll_time+p*ln(e(N))
-    stcurve, survival range(0 104) at1(fin=0 age=25 race=1 wexp=1 mar=0 paro=1 prio=3) at2(fin=1 age=25 race=1 wexp=1 mar=0 paro=1 prio=3) xline(52)
-    preserve
-    replace age=25
-    replace race=1
-    replace wexp=1
-    replace mar=0
-    replace paro=1
-    replace prio=3
-    predict double predicted_median, median time
-    tabstat predicted_median, by(fin)
-    if "`family'" == "weibull" {
-        scalar k_shape=exp(_b[/ln_p])
-        display "Weibull shape: " k_shape
-        generate double t90=predicted_median*(-ln(.9)/ln(2))^(1/k_shape)
-        tabstat t90, by(fin)
+    local opt=cond("`family'"=="weibull","time","")
+    quietly streg fin age race wexp mar paro prio, ///
+        distribution(`family') `opt'
+    foreach t in 52 104 {
+        forvalues f=0/1 {
+            scalar lp8=_b[_cons]+_b[fin]*`f'+25*_b[age] ///
+                +_b[race]+_b[wexp]+_b[paro]+3*_b[prio]
+            scalar z8=ln(`t')-lp8
+            if "`family'"=="weibull" scalar S8=exp(-exp(z8*exp(_b[/ln_p])))
+            if "`family'"=="lognormal" scalar S8=normal(-z8/exp(_b[/lnsigma]))
+            if "`family'"=="loglogistic" scalar S8=invlogit(-z8/exp(_b[/lngamma]))
+            display "`family' S(" `t' ") fin=" `f' ": " S8
+        }
     }
-    * Match the no-aid column on the observed and extrapolated curves.
-    quietly summarize predicted_median if fin==0, meanonly
-    scalar med0 = r(mean)
-    foreach h in 52 104 {
-        scalar ratio_t = `h'/med0
-        if "`family'"=="weibull" scalar prob=exp(-ln(2)*ratio_t^k_shape)
-        if "`family'"=="lognormal" scalar prob=normal(-ln(ratio_t)/exp(_b[/lnsigma]))
-        if "`family'"=="loglogistic" scalar prob=1/(1+ratio_t^(1/exp(_b[/lngamma])))
-        display "S(`h') without aid: " prob
-    }
-    restore
 }
 estimates restore primary
+* [end]

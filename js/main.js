@@ -1,3 +1,4 @@
+import commands from "./course/session-two/rossi-commands.js";
 import { plotPlayer } from "./course/schoenfeld-plot.js";
 import { course, ordinal } from "./engine/course-manifest.js";
 import {
@@ -249,11 +250,12 @@ function initialize() {
       );
     sync();
   }
-  function openPanel(kind) {
+  function openPanel(kind, block) {
     if(player?.running)player.command("pause");
     const d = course.byId[state.location.id],
       ctx = context(state),
       heads = {
+        supplement: "کد محاسبه · "+block+" · "+state.preferences.language,
         menu: "فهرست اسلایدها",
         notes: d.frames?.[state.location.step]?.heading || d.frames?.[state.location.step]?.title || d.title,
         help: "راهنما و تنظیمات",
@@ -262,7 +264,13 @@ function initialize() {
       };
     $("#modal-heading").textContent = heads[kind];
     let html = "";
-    if (kind === "menu") {
+    if (kind === "supplement") {
+      const after = {"06B":"06","07B":"07","09":"08"}[block];
+      html = '<p>در روش گام‌به‌گام، این کد را بعد از قطعهٔ <bdi>'+after+'</bdi> در همان نشست یک‌جا اجرا کنید. در فایل کامل، نتیجهٔ همین قطعه را بخوانید.</p>'+
+        '<p>ترتیب خروجی از چپ به راست یا از بالا به پایین، ابتدا بدون کمک و سپس با کمک است.'+
+        (block==="09"?" این قطعه را فقط یک بار برای هر دو هفتهٔ ۵۲ و ۱۰۴ اجرا کنید.":"")+'</p>'+
+        '<button data-copy>کپی کد</button><pre dir="ltr" class="rossi-snippet"></pre>';
+    } else if (kind === "menu") {
       html =
         '<div class="session-links">' +
         course.sessions
@@ -336,7 +344,9 @@ function initialize() {
         (state.preferences.reducedMotion ? "checked" : "") +
         "> کاهش حرکت</label>";
     $("#panel-content").innerHTML = html;
+    if (kind === "supplement") $(".rossi-snippet").textContent = commands[block][state.preferences.language].join("\n");
     if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
   }
   function toolsVisible(show) {
     document.body.classList.toggle("show-tools", show);
@@ -406,11 +416,11 @@ function initialize() {
     return Math.round(((((e.clientX - r.left) * width) / r.width - 59) * 12) / (width - 108));
   }
   function copy(button) {
-    const code = [...slide.querySelectorAll(".code-line code")].map((e) => e.textContent).join("\n");
+    const code = button.closest("#panel") ? $(".rossi-snippet").textContent : [...slide.querySelectorAll(".code-line code")].map((e) => e.textContent).join("\n");
     const fallback = () => {
       const t = document.createElement("textarea");
       t.value = code;
-      document.body.append(t);
+      (panel.open ? panel : document.body).append(t);
       t.select();
       const ok = document.execCommand("copy");
       t.remove();
@@ -514,6 +524,7 @@ function initialize() {
       toolsVisible(false);
     }
     if (b.hasAttribute("data-zoom-figure")) return toggleFigure(b);
+    if (b.dataset.supplement) return openPanel("supplement", b.dataset.supplement);
     if (b.hasAttribute("data-copy")) return copy(b);
     if (b.dataset.action) {
       const { action: type, id, section, session, deliberate } = b.dataset;

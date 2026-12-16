@@ -38,7 +38,7 @@ const show=(p,id,k=0)=>p.locator('#slide[data-id="'+id+'"][data-step="'+k+'"] > 
  const {course}=await import("../js/engine/course-manifest.js");
  const all=course.slides.flatMap(d=>Array.from({length:d.maxStep+1},(_,k)=>({d,id:d.id,k,f:d.frames?.[k]})));
  const revised=all.filter(x=>x.d.section>=5&&x.d.section<=7);
- assert.equal(revised.length,100);
+ assert.equal(revised.length,102);
  assert.deepEqual(course.sections.slice(4).map(s=>s.items.reduce((t,d)=>t+d.minutes,0)),[42,39,24,56]);
  await new Promise(r=>server.listen(0,"127.0.0.1",r));
  const base="http://127.0.0.1:"+server.address().port+"/";
@@ -81,13 +81,13 @@ const show=(p,id,k=0)=>p.locator('#slide[data-id="'+id+'"][data-step="'+k+'"] > 
    if(mode==="guide"){
     await p.goto(base+"Instructor.html");
     const steps=await p.locator(".step").evaluateAll(els=>els.map(e=>[e.querySelector("a").hash,e.querySelector("h3").textContent.replace(" ↗",""),e.querySelector(":scope > p").textContent,e.querySelector("details p").textContent]));
-    assert.equal(steps.length,100);
+    assert.equal(steps.length,102);
     for(const [i,{id,k,f}] of revised.entries()){
      const target=[hash(id,k),f.heading,f.lead,f.notes.split("\n\nمنبع")[0]];
      for(let j=0;j<4;j++)if(steps[i][j]!==target[j])issues.push([id,k,j,steps[i][j].slice(-28),target[j].slice(-28)]);
     }
     await p.locator('#toggle').click();assert.equal(await p.locator('details[open]').count(),0);
-    await p.locator('#toggle').click();assert.equal(await p.locator('details[open]').count(),100);
+    await p.locator('#toggle').click();assert.equal(await p.locator('details[open]').count(),102);
     await p.pdf({path:path.join(out,'Instructor.pdf'),format:'A4',printBackground:true});
     const guideLinks=await p.locator('a[href^="index.html"]').evaluateAll(els=>els.map(e=>e.href));
     const q=await ctx.newPage();
@@ -210,12 +210,13 @@ const show=(p,id,k=0)=>p.locator('#slide[data-id="'+id+'"][data-step="'+k+'"] > 
 
  if(mode==="flow"){
   const {fresh,transition}=await import("../js/engine/navigation.js");
-  await jump("ch5");
+  const entry=course.sections[4].first;
+  await jump(entry);
   await p.keyboard.press("f");await p.waitForFunction(()=>!!document.fullscreenElement);
   await p.keyboard.press("f");await p.waitForFunction(()=>!document.fullscreenElement);
   await p.keyboard.press("?");await p.locator('#reduced').check();await p.keyboard.press("Escape");
   const steps=[];
-  let s={...fresh(), location:{id:"ch5",step:0}};
+  let s={...fresh(), location:{id:entry,step:0}};
   for(let i=0;i<150;i++){
    const {id,step}=s.location;
    await show(p,id,step);

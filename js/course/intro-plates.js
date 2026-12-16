@@ -24,7 +24,7 @@ function bookCover({ image, bookTitle, title }, mobile) {
 }
 
 export function resourcePage(d, mobile) {
-  if (d.id === "workshop-resource")
+  if (d.bookTitle)
     return `<article class="workshop-book">
       ${bookCover(d, mobile)}
       <div class="workshop-book-copy"><h1>${d.title}</h1>

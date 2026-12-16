@@ -2,7 +2,7 @@ import { sessionTwoSections, registerTwo, conclusion, breakTwo, closeTwo } from 
 import { previousLocations, priorCox } from "../course/session-two/locations.js";
 import { recap } from "../course/first-session.js";
 import { intro, units } from "../course/content.js";
-import { sectionDescriptions } from "../course/introduction.js";
+import { resourceSlides, sectionDescriptions } from "../course/introduction.js";
 import { anchorSlides } from "../course/anchors.js";
 
 export const legacyIds =
@@ -173,8 +173,21 @@ const sections = units.map((rows, i) => {
 });
 for (const [i,[pages,description,bridge]] of sessionTwoSections.entries()) {
   const n=i+5, items=pages.map(page=>registerTwo(page,n));
+  const title=items[0].title;
+  if (n===5) {
+    // Share the opening minute with a brief reminder of the original reading list.
+    const references=resourceSlides.map(book=>{
+      const notes=book.books
+        ? book.notes.split("\n\n")[0]+"\n\nاکنون به مثال جست‌وجوی کار برمی‌گردیم و رابطهٔ تحصیلات با زمان یافتن شغل را بررسی می‌کنیم."
+        : book.notes;
+      const frame={heading:book.title, lead:book.subtitle || book.description, notes};
+      return decorate({...book, id:"ch5-"+book.id, minutes:0.25, notes, frames:[frame]}, n, 2);
+    });
+    items[0].minutes-=references.reduce((sum,d)=>sum+d.minutes,0);
+    items.unshift(...references);
+  }
   items.at(-1).bridge=bridge;
-  sections.push({id:"section-"+n,n,session:2,title:items[0].title,description,minutes:durations[i+4],
+  sections.push({id:"section-"+n,n,session:2,title,description,minutes:durations[i+4],
     items,first:items[0].id,last:items.at(-1).id,core:items.map(d=>d.id),bridge});
 }
 const sessions = [1, 2].map((n) => {

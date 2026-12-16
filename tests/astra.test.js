@@ -14,8 +14,19 @@ test("session two timing, steps and order of prerequisite slides", () => {
   assert.deepEqual(course.sections.slice(4).map(s => time(s.items)), [42,39,24,56]);
   assert.equal(course.byId["break-2"].minutes, 15);
   assert.equal(time(session), 180);
-  assert.equal(lessons.length, 45);
-  assert.equal(lessons.flatMap(d => d.frames).length, 100);
+  assert.equal(lessons.length, 47);
+  const five=course.sections[4];
+  assert.equal(five.title,course.byId.ch5.title);
+  assert.equal(five.first,"ch5-workshop-resource");
+  assert.deepEqual(five.items.slice(0,4).map(d=>d.id),
+    ["ch5-workshop-resource","ch5-recommended-resources","ch5","cox-opening"]);
+  for (const copy of five.items.slice(0,2)) {
+    const original=course.byId[copy.id.slice(4)];
+    assert.equal(original.session,1);
+    assert.equal(copy.title,original.title);
+    assert.deepEqual(copy.books || copy.image,original.books || original.image);
+  }
+  assert.equal(lessons.flatMap(d => d.frames).length, 102);
   for (const d of session) {
     for (const id of d.prerequisites) assert.ok(course.byId[id]?.index < d.index, d.id+" needs "+id);
     assert.equal(d.frames.length, d.maxStep+1);

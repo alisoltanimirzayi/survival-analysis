@@ -44,7 +44,7 @@ const classFor = {
   decision: "course-decision",
 };
 export const theme = (d, step = 0) => {
-  if (d.kind==="chapter" || d.kind==="break") return d.kind;
+  if (d.kind==="chapter" || d.kind==="break" || d.kind==="resource") return d.kind;
   if (d.section===7) return "s7-lesson";
   if (d.section===6) return "s6-lesson";
   if (d.section===5) return "cox-rebuilt";
@@ -136,6 +136,7 @@ function codePage(d, s) {
   return `<div class="work-body full-code"><section class="coding"><div class="tabs" dir="ltr" aria-label="زبان نرم‌افزار">${["Stata", "Python", "R"].map((k) => `<button data-lang="${k}" aria-pressed="${s.lang === k}">${k}</button>`).join("")}</div><div class="code-print" dir="ltr"><div class="code-group active">${lines.map((l, i) => `<div class="code-line"><i>${String(i + 1).padStart(2, "0")}</i><code>${hljs.highlight(l, { language: lang }).value}</code></div>`).join("")}</div></div></section><div class="work-copy"><span class="subhead">کارگاه رُسی <bdi>Rossi</bdi>${d.block ? " · قطعهٔ <bdi>"+d.block+"</bdi>" : ""}</span><h1>${d.title}</h1><p>${d.body}</p>${d.block==="01" ? workshopStart(s.lang) : ""}</div></div>`;
 }
 function renderBody(d, s) {
+  if (d.kind === "resource") return resourcePage(d, s.mobile);
   if (d.kind === "chapter") return chapter(d);
   if (d.section===7) return renderDiagnostics(d,s);
   if (d.section===6) return renderParametric(d,s);
@@ -148,7 +149,6 @@ function renderBody(d, s) {
   if (d.frames) return lessonPage(d,s) + (d.id==="session-1-summary" ? firstSessionActions() : "");
   if (d.kind === "structure") return observationPage(d, s.step);
   if (d.kind === "cover") return titlePage();
-  if (d.kind === "resource") return resourcePage(d, s.mobile);
   if (d.kind === "lecture") return lecturePage(d,s);
   if (d.kind === "roadmap") return roadmap(s.courseState);
   if (["summary", "break"].includes(d.kind)) return boundary(d);

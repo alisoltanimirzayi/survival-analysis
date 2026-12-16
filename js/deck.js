@@ -3778,12 +3778,22 @@
   });
   for (const [i, [pages2, description, bridge]] of sessionTwoSections.entries()) {
     const n = i + 5, items = pages2.map((page5) => registerTwo(page5, n));
+    const title3 = items[0].title;
+    if (n === 5) {
+      const references2 = resourceSlides.map((book) => {
+        const notes2 = book.books ? book.notes.split("\n\n")[0] + "\n\n\u0627\u06A9\u0646\u0648\u0646 \u0628\u0647 \u0645\u062B\u0627\u0644 \u062C\u0633\u062A\u200C\u0648\u062C\u0648\u06CC \u06A9\u0627\u0631 \u0628\u0631\u0645\u06CC\u200C\u06AF\u0631\u062F\u06CC\u0645 \u0648 \u0631\u0627\u0628\u0637\u0647\u0654 \u062A\u062D\u0635\u06CC\u0644\u0627\u062A \u0628\u0627 \u0632\u0645\u0627\u0646 \u06CC\u0627\u0641\u062A\u0646 \u0634\u063A\u0644 \u0631\u0627 \u0628\u0631\u0631\u0633\u06CC \u0645\u06CC\u200C\u06A9\u0646\u06CC\u0645." : book.notes;
+        const frame5 = { heading: book.title, lead: book.subtitle || book.description, notes: notes2 };
+        return decorate({ ...book, id: "ch5-" + book.id, minutes: 0.25, notes: notes2, frames: [frame5] }, n, 2);
+      });
+      items[0].minutes -= references2.reduce((sum2, d) => sum2 + d.minutes, 0);
+      items.unshift(...references2);
+    }
     items.at(-1).bridge = bridge;
     sections.push({
       id: "section-" + n,
       n,
       session: 2,
-      title: items[0].title,
+      title: title3,
       description,
       minutes: durations[i + 4],
       items,
@@ -8682,7 +8692,7 @@
     width="${image.width}" height="${image.height}" decoding="async" alt="\u062C\u0644\u062F \u06A9\u062A\u0627\u0628 ${bookTitle || title3}">`;
   }
   function resourcePage(d, mobile) {
-    if (d.id === "workshop-resource")
+    if (d.bookTitle)
       return `<article class="workshop-book">
       ${bookCover(d, mobile)}
       <div class="workshop-book-copy"><h1>${d.title}</h1>
@@ -9926,7 +9936,7 @@
     decision: "course-decision"
   };
   var theme = (d, step2 = 0) => {
-    if (d.kind === "chapter" || d.kind === "break") return d.kind;
+    if (d.kind === "chapter" || d.kind === "break" || d.kind === "resource") return d.kind;
     if (d.section === 7) return "s7-lesson";
     if (d.section === 6) return "s6-lesson";
     if (d.section === 5) return "cox-rebuilt";
@@ -9994,6 +10004,7 @@
     return `<div class="work-body full-code"><section class="coding"><div class="tabs" dir="ltr" aria-label="\u0632\u0628\u0627\u0646 \u0646\u0631\u0645\u200C\u0627\u0641\u0632\u0627\u0631">${["Stata", "Python", "R"].map((k) => `<button data-lang="${k}" aria-pressed="${s.lang === k}">${k}</button>`).join("")}</div><div class="code-print" dir="ltr"><div class="code-group active">${lines.map((l, i) => `<div class="code-line"><i>${String(i + 1).padStart(2, "0")}</i><code>${hljs.highlight(l, { language: lang }).value}</code></div>`).join("")}</div></div></section><div class="work-copy"><span class="subhead">\u06A9\u0627\u0631\u06AF\u0627\u0647 \u0631\u064F\u0633\u06CC <bdi>Rossi</bdi>${d.block ? " \xB7 \u0642\u0637\u0639\u0647\u0654 <bdi>" + d.block + "</bdi>" : ""}</span><h1>${d.title}</h1><p>${d.body}</p>${d.block === "01" ? workshopStart(s.lang) : ""}</div></div>`;
   }
   function renderBody(d, s) {
+    if (d.kind === "resource") return resourcePage(d, s.mobile);
     if (d.kind === "chapter") return chapter2(d);
     if (d.section === 7) return renderDiagnostics(d, s);
     if (d.section === 6) return renderParametric(d, s);
@@ -10006,7 +10017,6 @@
     if (d.frames) return lessonPage(d, s) + (d.id === "session-1-summary" ? firstSessionActions() : "");
     if (d.kind === "structure") return observationPage(d, s.step);
     if (d.kind === "cover") return titlePage();
-    if (d.kind === "resource") return resourcePage(d, s.mobile);
     if (d.kind === "lecture") return lecturePage(d, s);
     if (d.kind === "roadmap") return roadmap2(s.courseState);
     if (["summary", "break"].includes(d.kind)) return boundary2(d);

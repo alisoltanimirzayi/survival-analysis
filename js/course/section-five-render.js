@@ -13,7 +13,7 @@ const fin = fit.find((row) => row.term === "fin");
 const baselineKey = () => {
   const terms = [
     ["t", "تعداد ماه‌هایی که از آغاز بیکاری گذشته است."],
-    ["h_0(t)", "میزان لحظه‌ای یافتن شغل در زمان t برای افراد هنوز بیکار. زیرنویس صفر یعنی گروه مرجع."],
+    ["h_0(t)", "نرخ لحظه‌ای پیدا کردن کار در زمان t برای افراد هنوز بیکار. زیرنویس صفر یعنی گروه مرجع."],
     ["0.05", "میزان فرضی مخاطره در آغاز بیکاری (بر ماه)."],
     ["0.005", "هر ماه، میزان مخاطره ۰٫۰۰۵ بر ماه بیشتر می‌شود."],
   ];
@@ -49,7 +49,7 @@ const s5svg = (
     B = 270,
     x = (t) => L + (t / xmax) * (R - L),
     y = (v) => B - (v / max) * (B - T);
-  return `<svg class="s5-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ylabel}" direction="ltr"><title>${ylabel}</title>${yticks.map((v) => `<path d="M${L} ${y(v)}H${R}" stroke="var(--grid)" fill="none"/><text x="${L - 10}" y="${y(v) + 5}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="var(--muted)"/>${xticks.map((t) => `<text x="${x(t)}" y="${B + 25}" text-anchor="middle">${xformat(t)}</text>`).join("")}<text class="s5-axis" x="${(L + R) / 2}" y="${H - 5}" text-anchor="middle">${xlabel}</text><text class="s5-axis" x="${L}" y="19" text-anchor="start">${ylabel}</text>${series
+  return `<svg class="s5-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ylabel}" direction="ltr"><title>${ylabel}</title>${yticks.map((v) => `<path d="M${L} ${y(v)}H${R}" stroke="var(--grid)" fill="none"/><text x="${L - 10}" y="${y(v) + 5}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="var(--muted)"/>${xticks.map((t) => `<text x="${x(t)}" y="${B + 25}" text-anchor="${xmax===3 && t===0 ? "start":"middle"}">${xformat(t)}</text>`).join("")}<text class="s5-axis" x="${(L + R) / 2}" y="${H - 5}" text-anchor="middle">${xlabel}</text><text class="s5-axis" x="${L}" y="19" text-anchor="start">${ylabel}</text>${series
     .map((o, i) => {
       let p = Array.from({ length: 121 }, (_, j) => {
         const t = (xmax * j) / 120;
@@ -89,7 +89,7 @@ function s5visual(k, s) {
         s5grid(
           s5label("نمونهٔ ۱", "دانشگاهی", "۲۸ ساله · ۴ سال سابقه"),
           s5label("نمونهٔ ۳", "غیردانشگاهی", "۲۸ ساله · ۴ سال سابقه"),
-        ) + s5call("تنها ویژگی متفاوت: تحصیلات")
+        ) + s5call("در این مقایسه فقط تحصیلات تغییر می‌کند")
       );
     case "history":
       return `<div class="s5-history">
@@ -100,9 +100,9 @@ function s5visual(k, s) {
           </div>
           <bdi>1958</bdi><h2>کاپلان و مایر</h2><p>چه سهمی تا یک زمان مشخص بدون رویداد می‌ماند؟</p>
         </div>
-        <div class="s5-cox-milestone"><img src="assets/images/david_cox.jpg" width="960" height="1228" alt="دیوید کاکس در کنار تختهٔ فرمول‌ها"><bdi>1972</bdi><h2>دیوید کاکس</h2><p>میزان وقوع رویداد برای افراد با ویژگی‌های مختلف چه نسبتی دارد؟</p></div></div><div class="s5-source"><bdi>Regression Models and Life-Tables</bdi> · <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" target="_blank" rel="noopener">Cox, 1972</a></div>`;
+        <div class="s5-cox-milestone"><img src="assets/images/david_cox.jpg" width="960" height="1228" alt="دیوید کاکس در کنار تختهٔ فرمول‌ها"><bdi>1972</bdi><h2>دیوید کاکس</h2><p>دو گروه با چه نرخی کار پیدا می‌کنند؟</p></div></div><div class="s5-source"><bdi>Regression Models and Life-Tables</bdi> · <a href="https://doi.org/10.1111/j.2517-6161.1972.tb00899.x" target="_blank" rel="noopener">Cox, 1972</a></div>`;
     case "hazard":
-      return `<div class="s5-riskdots">${Array.from({ length: 24 }, (_, i) => `<i class="${i < 7 ? "out" : i === 7 ? "event" : ""}"></i>`).join("")}</div>${s5grid(s5label("قبلاً شغل یافته‌اند", "۷", "خارج از مجموعهٔ خطر"), s5label("هنوز بیکارند", "۱۷", "در معرض رویداد، درست قبل از آن"))}${s5call("برای مقایسهٔ دو گروه تحصیلی، کدام گروه را مبنا بگیریم؟")}`;
+      return `<div class="s5-riskdots">${Array.from({ length: 24 }, (_, i) => `<i class="${i < 7 ? "out" : i === 7 ? "event" : ""}"></i>`).join("")}</div>${s5grid(s5label("قبلاً شغل یافته‌اند", "۷", "خارج از مجموعهٔ خطر"), s5label("هنوز بیکارند", "۱۷", "درست پیش از شاغل شدن یک نفر"))}${s5call("برای مقایسهٔ دو گروه تحصیلی، کدام گروه را مبنا بگیریم؟")}`;
     case "baseline":
       return (
         s5math("h_0(t)=0.05+0.005t") +
@@ -202,11 +202,11 @@ function s5visual(k, s) {
             ["سابقهٔ کار", '<bdi dir="ltr">z = 5 − 4 = 1</bdi>', coefficient(2, "z", 1.2)],
           ],
         ) +
-        '<div class="s5-multi-result">در مدل بدون تعامل، سهم دو ویژگی را روی مقیاس لگاریتمی جمع می‌کنیم.' +
+        '<div class="s5-multi-result">وقتی بین تحصیلات و سابقه تعامل نداریم، دو لگاریتم را با هم جمع می‌کنیم.' +
         s5math("h(t\\mid x,z)=h_0(t)\\exp(x\\beta_1+z\\beta_2)") +
         s5math("HR=\\exp(\\beta_1+\\beta_2)=r_x\\times r_z") +
         s5math("HR=\\exp(\\ln(1.5)+\\ln(1.2))=1.5\\times1.2=1.8") +
-        '</div><div class="s5-multi-result">میزان لحظه‌ای یافتن شغل پس از دو ماه (بر ماه)' +
+        '</div><div class="s5-multi-result">نرخ لحظه‌ای پیدا کردن کار پس از دو ماه (بر ماه)' +
         s5math("h(2\\mid 1,1)=0.06\\times1.8=0.108") + '</div>'
       );
     }
@@ -239,10 +239,10 @@ function s5visual(k, s) {
     case "phlab": {
       const t = s.coxMonth ?? 2,
         r = s.coxRatio ?? 1.5;
-      return `<div data-s5-live>${s5svg([s5ref, s5cmp(r)], { cursor: t, xticks: [...new Set([0, 2, 4, 6, 8, 10, 12, t])], legend: s5legend })}${s5grid(s5label("مرجع", fa(s5h(t), 3)), s5label("مقایسه", fa(r * s5h(t), 4)), s5label("نسبت", fa(r, 2)))}</div>${s5control("coxMonth", "ماه", 0, 12, 1, t)}${s5control("coxRatio", "نسبت مخاطره", 0.5, 2, 0.1, r)}${s5reset}`;
+      return `<div data-s5-live>${s5svg([s5ref, s5cmp(r)], { cursor: t, xticks: [0, 2, 4, 6, 8, 10, 12], legend: s5legend })}${s5grid(s5label("مرجع", fa(s5h(t), 3)), s5label("مقایسه", fa(r * s5h(t), 4)), s5label("نسبت", fa(r, 2)))}</div>${s5control("coxMonth", "ماه", 0, 12, 1, t)}${s5control("coxRatio", "نسبت مخاطره", 0.5, 2, 0.1, r)}${s5reset}`;
     }
     case "nonph":
-      return `<div class="s5-twin"><div><h2>نسبت ثابت <bdi>HR = 1.5</bdi></h2>${s5svg([s5ref, s5cmp(1.5)], { legend: s5legend })}</div><div><h2>نسبت متغیر <bdi>HR = 1.8 − 0.1t</bdi></h2>${s5svg([s5ref, { fn: (t) => s5h(t) * (1.8 - 0.1 * t), color: "var(--vermilion)" }], { legend: s5legend })}</div></div>${s5call("تعریف تناسب: نسبت در همهٔ زمان‌ها ثابت باشد؛ نه فاصلهٔ خطوط.")}`;
+      return `<div class="s5-twin"><div><h2>نسبت ثابت <bdi>HR = 1.5</bdi></h2>${s5svg([s5ref, s5cmp(1.5)], { legend: s5legend })}</div><div><h2>نسبت متغیر <bdi>HR = 1.8 − 0.1t</bdi></h2>${s5svg([s5ref, { fn: (t) => s5h(t) * (1.8 - 0.1 * t), color: "var(--vermilion)" }], { legend: s5legend })}</div></div>${s5call("برای بررسی تناسب، دو نرخ را بر هم تقسیم می‌کنیم. فاصلهٔ دو خط می‌تواند تغییر کند.")}`;
     case "estimate":
       return (
         s5table(
@@ -252,18 +252,18 @@ function s5visual(k, s) {
             ["ب", "۱", "شغل · ماه ۴"],
             ["پ", "۰", "سانسور · ماه ۶"],
           ],
-        ) + s5call('برای هر ضریب پیشنهادی، دو احتمال شرطی را در هم ضرب می‌کنیم. حاصل این ضرب، «درست‌نمایی جزئی» (<bdi lang="en" dir="ltr">Partial Likelihood</bdi>) است. ضریبی را انتخاب می‌کنیم که این مقدار را بیشینه کند.')
+        ) + s5call('از روی همین دو بار شاغل شدن، می‌خواهیم بفهمیم کدام ضریب با داده‌ها بیشتر جور درمی‌آید. روش ما «درست‌نمایی جزئی» (<bdi lang="en" dir="ltr">Partial Likelihood</bdi>) است.')
       );
     case "why-partial":
       return (
-        '<div class="s5-time-comparison"><h2>اگر فقط زمان یافتن شغل را تغییر دهیم چه می‌شود؟</h2>' +
+        '<div class="s5-time-comparison"><h2>یک بار الف در ماه دوم کار پیدا می‌کند، یک بار در ماه اول</h2>' +
         s5table(
           ["پایان پیگیری", "زمان‌های اصلی", "زمان‌های فرضی"],
           sample.map(([name, t, event], i) => [
             name + (event ? " شغل یافت" : " سانسور شد"), "ماه " + fa(t), "ماه " + fa(earlier[i][1]),
           ]),
         ) + "</div>" +
-        s5call("زمان‌ها مشخص می‌کنند چه کسانی هنوز در معرض رویدادند. در هر دو حالت، ابتدا الف از میان سه نفر و سپس ب از میان دو نفر شغل می‌یابد. فاصلهٔ دو رویداد از دو ماه به سه ماه رسیده است. هر دو احتمال شرطی و حاصل‌ضربشان ثابت مانده‌اند.")
+        s5call("فاصلهٔ پیدا کردن دو شغل از دو ماه به سه ماه رسید. در هر دو حالت، وقتی ب شاغل شد فقط پ هنوز دنبال کار بود.")
       );
     case "risk1":
       return (
@@ -300,7 +300,7 @@ function s5visual(k, s) {
         const q = -1.5 + (3 * i) / 120;
         return `${i ? "L" : "M"}${60 + (i / 120) * 640} ${235 - ((s5L(Math.exp(q)) - 0.07) / 0.11) * 200}`;
       }).join(" ");
-      return `<div data-s5-live><svg class="s5-chart" viewBox="0 0 760 295" role="img" aria-label="درست نمایی جزئی در برابر بتا"><text x="75" y="20">Lₚ(β)</text><path d="M60 25V235H700" fill="none" stroke="var(--muted)"/>${[0.08, 0.1, 0.12, 0.14, 0.16, 0.18].map((v) => `<path d="M60 ${235 - ((v - 0.07) / 0.11) * 200}H700" stroke="var(--grid)"/><text x="52" y="${239 - ((v - 0.07) / 0.11) * 200}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="${pts}" fill="none" stroke="var(--blue)" stroke-width="4"/><circle cx="${60 + ((b + 1.5) / 3) * 640}" cy="${235 - ((l - 0.07) / 0.11) * 200}" r="7" fill="var(--vermilion)"/>${[-1.5, -1, 0, 1, 1.5].map((v) => `<text x="${60 + ((v + 1.5) / 3) * 640}" y="260" text-anchor="middle">${fa(v, 1)}</text>`).join("")}<text x="380" y="287" text-anchor="middle">β</text></svg>${s5grid(s5label("نسبت مخاطره", fa(r, 3)), s5label("درست‌نمایی جزئی", fa(l, 5)), s5label("ضریب برآوردشده", "β̂ ≈ ۰٫۳۴۶۶"))}</div>${s5math("L_p(r)=\\frac{r}{(2+r)(1+r)},\\quad \\hat r=\\sqrt{2}")}${s5control("trialBeta", "ضریب پیشنهادی β", -1.5, 1.5, 0.025, b)}${s5reset}`;
+      return `<div data-s5-live><svg class="s5-chart" viewBox="0 0 760 295" role="img" aria-label="درست نمایی جزئی در برابر بتا"><text x="75" y="20">Lₚ(β)</text><path d="M60 25V235H700" fill="none" stroke="var(--muted)"/>${[0.08, 0.1, 0.12, 0.14, 0.16, 0.18].map((v) => `<path d="M60 ${235 - ((v - 0.07) / 0.11) * 200}H700" stroke="var(--grid)"/><text x="52" y="${239 - ((v - 0.07) / 0.11) * 200}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="${pts}" fill="none" stroke="var(--blue)" stroke-width="4"/><circle cx="${60 + ((b + 1.5) / 3) * 640}" cy="${235 - ((l - 0.07) / 0.11) * 200}" r="7" fill="var(--vermilion)"/>${[-1.5, -1, 0, 1, 1.5].map((v) => `<text x="${60 + ((v + 1.5) / 3) * 640}" y="260" text-anchor="middle">${fa(v, 1)}</text>`).join("")}<text x="728" y="245" text-anchor="middle">β</text></svg>${s5grid(s5label("نسبت مخاطره", fa(r, 3)), s5label("درست‌نمایی جزئی", fa(l, 5)), s5label("ضریب برآوردشده", "β̂ ≈ ۰٫۳۴۶۶"))}</div>${s5math("L_p(r)=\\frac{r}{(2+r)(1+r)},\\quad \\hat r=\\sqrt{2}")}${s5control("trialBeta", "ضریب پیشنهادی β", -1.5, 1.5, 0.025, b)}${s5reset}`;
     }
     case "partialformula":
       return `<div class="s5-formula-hero">${s5math("L_p(\\beta_x)=\\prod_{i:\\delta_i=1}\\frac{\\exp(x_i\\beta_x)}{\\sum_{j\\in R(t_i)}\\exp(x_j\\beta_x)}")}</div>${s5grid(s5label("صورت", "i", "فرد رویداددیده"), s5label("مخرج", "R(tᵢ)", "همهٔ افراد در معرض خطر"), s5label("حاصل‌ضرب", "∏", "تکرار برای هر رویداد"))}`;
@@ -312,18 +312,18 @@ function s5visual(k, s) {
           yticks: [0, 0.04, 0.08, 0.12, 0.16],
           legend: ["λ = ۰٫۰۸", "λ = ۰٫۱۳"],
         }) +
-        s5call("یک پارامتر، تمام ارتفاع منحنی ثابت را تعیین می‌کند.")
+        s5call("برای کشیدن هر خط فقط یک عدد لازم داشتیم.")
       );
     case "nonparametric":
-      return `<svg class="s5-chart" viewBox="0 0 760 330" role="img" aria-label="منحنی بقای پله‌ای فرضی"><path d="M70 30V280H730" stroke="var(--muted)" fill="none"/>${[0, 0.25, 0.5, 0.75, 1].map((v) => `<path d="M70 ${280 - 250 * v}H730" stroke="var(--grid)"/><text x="58" y="${285 - 250 * v}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="M70 30H175V72H280V103H390V152H540V180H730" stroke="var(--blue)" fill="none" stroke-width="5"/><path d="M470 143V161M650 171V189" stroke="var(--ink)" stroke-width="3"/><text x="400" y="319" text-anchor="middle">ماه از آغاز بیکاری</text><text x="85" y="23">S(t)</text></svg>${s5call("پله‌های نمونه از داده می‌آیند؛ خانوادهٔ ریاضیِ ثابتی از پیش انتخاب نشده است.")}`;
+      return `<svg class="s5-chart" viewBox="0 0 760 330" role="img" aria-label="منحنی بقای پله‌ای فرضی"><path d="M70 30V280H730" stroke="var(--muted)" fill="none"/>${[0, 0.25, 0.5, 0.75, 1].map((v) => `<path d="M70 ${280 - 250 * v}H730" stroke="var(--grid)"/><text x="58" y="${285 - 250 * v}" text-anchor="end">${fa(v, 2)}</text>`).join("")}<path d="M70 30H175V72H280V103H390V152H540V180H730" stroke="var(--blue)" fill="none" stroke-width="5"/><path d="M470 143V161M650 171V189" stroke="var(--ink)" stroke-width="3"/><text x="400" y="319" text-anchor="middle">ماه از آغاز بیکاری</text><text x="85" y="23">S(t)</text></svg>${s5call("هر بار کسی شاغل می‌شود، از روی داده‌ها می‌بینیم منحنی چقدر پایین می‌آید.")}`;
     case "semi":
-      return `<div class="s5-semi">${s5math("h(t\\mid x_j)=h_0(t)\\;\\exp(x_j\\beta_x)")}<div><section><b>بخش ناپارامتری <bdi dir="ltr">h₀(t)</bdi></b><h2>شکل زمانی پایه</h2><p>تابع نامعلوم؛ خانواده‌ای مانند نمایی از پیش تعیین نشده است.</p></section><section><b>بخش پارامتری <bdi dir="ltr">exp(x<sub>j</sub>β<sub>x</sub>)</bdi></b><h2>رابطهٔ ویژگی‌ها</h2><p>برای هر ویژگی یک ضریب برآورد می‌کنیم. نسبت مخاطره از مجموع حاصل‌ضرب‌ها به دست می‌آید.</p></section></div></div>${s5call("در مدل کاکس، ضرایب را بدون تعیین شکل زمانی میزان پایه برآورد می‌کنیم.")}`;
+      return `<div class="s5-semi">${s5math("h(t\\mid x_j)=h_0(t)\\;\\exp(x_j\\beta_x)")}<div><section><b>بخش ناپارامتری <bdi dir="ltr">h₀(t)</bdi></b><h2>نرخ گروه مرجع</h2><p>از قبل نمی‌گوییم با گذشت زمان این نرخ چه مسیری را طی کند.</p></section><section><b>بخش پارامتری <bdi dir="ltr">exp(x<sub>j</sub>β<sub>x</sub>)</bdi></b><h2>تحصیلات و سابقهٔ کار</h2><p>برای هر کدام یک ضریب به دست می‌آوریم. با این دو ضریب می‌توانیم نرخ دو نفر را مقایسه کنیم.</p></section></div></div>${s5call("حالا معلوم شد چرا به این مدل می‌گوییم نیمه‌پارامتری.")}`;
     case "rossi":
       return `<div class="s5-rossi"><div class="s5-stat"><small>تخصیص کمک مالی · HR</small><strong>${fa(fin.hr, 4)}</strong><span>فاصلهٔ اطمینان ۹۵٪: ${fa(fin.low, 4)} تا ${fa(fin.high, 4)}</span></div><svg viewBox="0 0 700 150" class="s5-chart" role="img" aria-label="فاصله اطمینان نسبت مخاطره"><path d="M60 100H650" stroke="var(--muted)"/><path d="M${60 + ((1 - 0.4) / 0.9) * 590} 20V100" stroke="var(--muted)" stroke-dasharray="5 5"/><path d="M${60 + ((fin.low - 0.4) / 0.9) * 590} 55H${60 + ((fin.high - 0.4) / 0.9) * 590}" stroke="var(--blue)" stroke-width="5"/><circle cx="${60 + ((fin.hr - 0.4) / 0.9) * 590}" cy="55" r="9" fill="var(--blue)"/>${[0.4, 0.6, 0.8, 1, 1.2].map((v) => `<text x="${60 + ((v - 0.4) / 0.9) * 590}" y="128" text-anchor="middle">${fa(v, 1)}</text>`).join("")}</svg></div>`;
     case "breslow":
       return (
         s5math("\\hat r=\\sqrt{2}\\approx1.414,\\qquad \\hat w_i=\\hat r^{x_i}") +
-        s5call("در روش برسلو، تعداد رویدادها را بر مجموع امتیازهای کسانی تقسیم می‌کنیم که درست پیش از رویداد هنوز بیکار و تحت پیگیری بودند.") +
+        s5call("این بار تعداد شغل‌های تازه را بر مجموع امتیازهای افراد حاضر تقسیم می‌کنیم. این روش به نام برسلو شناخته می‌شود.") +
         s5table(
           ["ماه", "افراد در معرض خطر", "مجموع امتیازها", "افزایش H₀"],
           [
@@ -383,7 +383,7 @@ function s5visual(k, s) {
       return `<svg class="s5-chart" viewBox="0 0 760 258" direction="ltr" role="img" aria-label="ماه‌های پیگیری از آغاز بیکاری، الف از صفر تا ۳، ب از ۳ تا ۵، پ از ۵ تا ۹"><path d="M55 215H676" stroke="var(--muted)"/>${axis}${tracks}</svg>` +
         '<div class="s5-entry-key">دایرهٔ توخالی · ورود &emsp; نقطهٔ قرمز · یافتن شغل &emsp; نیم‌خط · سانسور</div>' +
         s5math("L_p(\\beta)=\\frac{w_1}{w_1}\\times\\frac{w_2}{w_2}=1") +
-        s5call("امتیاز هر فرد بر خودش تقسیم می‌شود. از این مقایسه‌ها نمی‌توان ضریب تحصیلات را برآورد کرد.");
+        s5call("هر بار یک نفر بیشتر نداریم. پس راهی نداریم بفهمیم تحصیلات چه فرقی ایجاد کرده است.");
     }
     case "transition":
       return `<div class="s5-transition"><b>h₀(t)</b><span>شکل آزاد در کاکس</span><i>↓</i><b>h₀(t; θ)</b><span>شکل انتخاب‌شده در مدل پارامتری</span></div>`;
@@ -404,7 +404,7 @@ function experienceInputs() {
     ${s5math("h_0(2)=0.05+0.005\\times2=0.06")}
     <div>با چهار سال سابقه، میزان گروه دانشگاهی ۰٫۰۹ بود. همان نسبت مخاطره را فرض می‌کنیم.</div>
     ${s5math("r_x=0.09\\div0.06=1+0.50=1.5")}
-    <div>فرض می‌کنیم در هر سطح تحصیلات، میزان یافتن شغل به ازای هر سال سابقهٔ بیشتر ۲۰٪ بالاتر است.</div>
+    <div>فرض می‌کنیم در هر سطح تحصیلات، نرخ پیدا کردن کار به ازای هر سال سابقهٔ بیشتر ۲۰٪ بالاتر است.</div>
     ${s5math("r_z=1+0.20=1.2")}
   </div>`;
 }
@@ -425,7 +425,7 @@ export function renderCox(d, s) {
   const f = d.frames[s.step];
   const idx = coxSection.findIndex((a) => a.id === d.id);
   const phase = d.group || 1;
-  return `<section class="s5-page s5-${f.layout}" data-s5-visual="${f.visual}"><header class="s5-header"><div class="s5-kicker"><span>بخش پنجم / ${coxOutline[phase - 1]}</span><bdi>COX / ${String(idx + 1).padStart(2, "0")}</bdi></div><div class="s5-progress" aria-hidden="true">${coxOutline.map((_, i) => `<i class="${i < phase ? "seen" : ""}"></i>`).join("")}</div><h1>${f.heading}</h1></header><div class="s5-body"><div class="s5-evidence">${s5visual(f.visual, s)}</div><aside class="s5-copy">${f.visual === "survival" ? s5math("S(t\\mid x_j)=\\exp[-H_0(t)\\exp(x_j\\beta_x)]") + s5math("S(6\\mid x_j)=\\exp(-0.585)\\approx0.5571") : ""}<p>${f.lead}</p>${f.visual === "log-intro" ? logTerms : ""}${f.visual === "multi" ? experienceInputs() : ""}${f.visual === "coding" ? ratiosByMonth() : ""}${f.visual === "beta" ? logExample() : ""}${f.visual === "compare-hazards" ? '<p class="s5-interpretation">پس از دو ماه، میزان لحظه‌ای یافتن شغل در گروه دانشگاهی ۵۰ درصد بیشتر است.</p>' : ""}${f.visual === "baseline" ? baselineKey() : ""}<small>${f.sourceLabel}</small></aside></div></section>`;
+  return `<section class="s5-page s5-${f.layout}" data-s5-visual="${f.visual}"><header class="s5-header"><div class="s5-kicker"><span>بخش پنجم / ${coxOutline[phase - 1]}</span><bdi>COX / ${String(idx + 1).padStart(2, "0")}</bdi></div><div class="s5-progress" aria-hidden="true">${coxOutline.map((_, i) => `<i class="${i < phase ? "seen" : ""}"></i>`).join("")}</div><h1>${f.heading}</h1></header><div class="s5-body"><div class="s5-evidence">${s5visual(f.visual, s)}</div><aside class="s5-copy">${f.visual === "survival" ? s5math("S(t\\mid x_j)=\\exp[-H_0(t)\\exp(x_j\\beta_x)]") + s5math("S(6\\mid x_j)=\\exp(-0.585)\\approx0.5571") : ""}<p>${f.lead}</p>${f.visual === "log-intro" ? logTerms : ""}${f.visual === "multi" ? experienceInputs() : ""}${f.visual === "coding" ? ratiosByMonth() : ""}${f.visual === "beta" ? logExample() : ""}${f.visual === "compare-hazards" ? '<p class="s5-interpretation">پس از دو ماه، نرخ لحظه‌ای پیدا کردن کار در گروه دانشگاهی ۵۰ درصد بیشتر است.</p>' : ""}${f.visual === "baseline" ? baselineKey() : ""}<small>${f.sourceLabel}</small></aside></div></section>`;
 }
 // Keep the actual inputs, keyboard focus and the reader's zoom/pan wrapper in place.
 export function refreshCox(d, s) {

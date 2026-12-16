@@ -30,8 +30,8 @@ const destinations={
   "break-2": "break-2",
   "ch7": "ch7",
   "diagnostics-outline": "diagnostic-foundations",
-  "schoenfeld": "schoenfeld schoenfeld.1 schoenfeld.2",
-  "residual-pattern":"schoenfeld.2",
+  "schoenfeld": "schoenfeld schoenfeld.1 schoenfeld.3",
+  "residual-pattern":"schoenfeld.3",
   "diagnoses":"diagnoses diagnoses.1",
   "mixture": "ch7 ch7",
   "shared-frailty": "rossi-diagnostics.1",
@@ -76,7 +76,7 @@ export const priorParametric=decode({
 
 // The prior ten-page diagnostic sequence, for saved locations only.
 export const priorDiagnostics=decode({
- ch7:"ch7",schoenfeld:"schoenfeld schoenfeld.1","residual-pattern":"schoenfeld.2",
+ ch7:"ch7",schoenfeld:"schoenfeld schoenfeld.1","residual-pattern":"schoenfeld.3",
  diagnoses:"diagnoses",mixture:"ch7","shared-frailty":"rossi-diagnostics.1",
  timedep:"diagnostic-foundations",counting:"diagnostic-foundations",
  "fit-accuracy":"diagnostic-opening",causal:"rossi-diagnostics.1"

@@ -52,3 +52,12 @@ body.presenter {
   .presenter-layout aside { border: 0; padding: 0; }
   .presenter-layout aside button { min-height: 44px; }
 }
+
+/* Let longer spoken notes flow with the document, including on narrow screens. */
+html:has(body.presenter) {overflow-y:auto}
+body.presenter {height:auto;min-height:100%;overflow:visible}
+@media (max-width:700px) {
+  .presenter-layout header {display:grid;gap:6px;padding-bottom:8px}
+  .presenter-layout time {font:15px/1.65 var(--fa)}
+  .presenter-layout aside {padding-bottom:18px}
+}

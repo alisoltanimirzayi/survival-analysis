@@ -1,3 +1,4 @@
+import { plotPlayer } from "./course/schoenfeld-plot.js";
 import { course, ordinal } from "./engine/course-manifest.js";
 import {
   fresh,
@@ -42,12 +43,15 @@ function initialize() {
     sectionBegan = Date.now(),
     began = sectionBegan;
   const token = history.state?.channel || crypto.randomUUID?.() || String(Math.random());
+  let previewPlaying=false;
+  const player=readonly?null:plotPlayer(slide,()=>state,dispatch);
   function view() {
     return {
       index: course.byId[state.location.id].index,
       step: state.location.step,
       lang: state.preferences.language,
       ...values(state),
+      plotPlaying:player?.running??previewPlaying,
       mobile,
       chartWidth: mobile ? (wideCharts ? 740 : 510) : undefined,
       context: context(state),
@@ -56,7 +60,7 @@ function initialize() {
   }
   function sync() {
     if (popup && !popup.closed)
-      popup.postMessage({ kind: "deck-state", state, began, sectionBegan, token }, "*");
+      popup.postMessage({ kind: "deck-state", state, playing:player?.running, began, sectionBegan, token }, "*");
   }
   function resize() {
     stage.style.setProperty("--zoom", Math.min(innerWidth / 1600, innerHeight / 900));
@@ -91,7 +95,7 @@ function initialize() {
       reason: state.location.map?.reason || "",
       nextSection: state.location.map?.next ?? "",
     });
-    const heading = [5,6,7].includes(d.section) ? d.frames[v.step].heading : d.frames?.[v.step]?.title || d.title;
+    const heading = d.frames?.[v.step]?.heading || d.frames?.[v.step]?.title || d.title;
     const newSlide = stage.dataset.page !== d.id || stage.dataset.heading !== heading;
     stage.dataset.page = d.id;
     stage.dataset.heading = heading;
@@ -184,6 +188,7 @@ function initialize() {
       next = transition(state, a);
     if (next === state) return;
     const changed = JSON.stringify(previous.location) !== JSON.stringify(next.location);
+    if(changed)player.stop();
     const old = new Map(
       changed && !mobile ? markers(previous.location, next.location).map((el, i) => [el.dataset.recordKey ?? i, el.getBoundingClientRect()]) : []
     );
@@ -200,7 +205,7 @@ function initialize() {
     }
     if (a.type === "SET_MOTION")
       document.body.classList.toggle("still", state.preferences.reducedMotion);
-    else if (["SET_VALUE", "RESET_EXPERIMENT"].includes(a.type)) {
+    else if (["SET_VALUE", "RESET_EXPERIMENT","PLOT_EVENT"].includes(a.type)) {
       const v = view();
       if (state.location.id === "risk") riskUpdate(v);
       else updateControl(v);
@@ -245,11 +250,12 @@ function initialize() {
     sync();
   }
   function openPanel(kind) {
+    if(player?.running)player.command("pause");
     const d = course.byId[state.location.id],
       ctx = context(state),
       heads = {
         menu: "فهرست اسلایدها",
-        notes: d.frames?.[state.location.step]?.title || d.title,
+        notes: d.frames?.[state.location.step]?.heading || d.frames?.[state.location.step]?.title || d.title,
         help: "راهنما و تنظیمات",
         startup: "از کجا ادامه می‌دهید؟",
         storage: "ذخیرهٔ محلی در دسترس نیست",
@@ -307,7 +313,7 @@ function initialize() {
         "</div>";
     } else if (kind === "notes") {
       const references = d.sources || (d.section === 1 || ["cover","contents"].includes(d.id) ? [] : [["منبع علمی", source(d)]]);
-      html = '<p class="script-notes">' + speakerNotes(d, state.location) + '</p><p>زمان پیشنهادی: ' + fa(d.minutes) + ' دقیقه</p>' +
+      html = '<p class="script-notes">' + speakerNotes(d, state.location,state.interactions.schoenfeld) + '</p><p>زمان پیشنهادی: ' + fa(d.minutes) + ' دقیقه' + (d.frames?.[state.location.step]?.minutes ? ' · این گام ' + fa(d.frames[state.location.step].minutes) + ' دقیقه' : '') + '</p>' +
         (d.bridge && d.id !== "intro-practice" ? "<p>" + d.bridge + "</p>" : "") +
         '<p class="notes-source">' + references.map(([label, url]) => '<a target="_blank" rel="noopener" href="' + url + '">' + label + '</a>').join("") + '</p>';
     } else if (kind === "startup") {
@@ -429,6 +435,7 @@ function initialize() {
       const valid = validate(e.data.state);
       if (valid) {
         state = valid;
+        previewPlaying=!!e.data.playing;
         paint();
       }
     });
@@ -487,6 +494,7 @@ function initialize() {
     }
     if (e.data.kind === "ready" && (!popup || popup.closed)) popup = e.source;
     if (e.source !== popup) return;
+    if (e.data.kind==="plot") {player.command(e.data.action);return;}
     if (e.data.kind === "ready") sync();
     else if (
       e.data.kind === "control" &&

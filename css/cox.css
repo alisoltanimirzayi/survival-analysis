@@ -165,3 +165,6 @@
 .mobile-reader #stage #slide .second-page[data-workshop-view] .evidence-table :is(th,td) {font-size:14px; padding:8px 3px; white-space:normal}
 .mobile-reader #stage #slide .second-page[data-workshop-view] .figure-note {font-size:16px}
 .mobile-reader #stage #slide .second-page[data-workshop-view] .prominent-math {font-size:clamp(15px,4.6vw,24px)}
+
+body:not(.mobile-reader) #slide[data-id="aic-fit"] .full-code .code-line {line-height:1.55}
+body:not(.mobile-reader) #slide[data-id="aic-fit"] .code-print {padding-top:32px}

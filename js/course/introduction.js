@@ -74,7 +74,9 @@ export const contents = lecture(
 export const returnToSecondSection =
   "دو زمان چهار و دوازده ماه را همراه با وضعیت پایان هر فرد دیدیم. اکنون بخش دوم را آغاز می‌کنیم. همان دو مورد را به زبان داده ثبت خواهیم کرد تا بتوانیم مشاهده‌هایی با پایان‌های متفاوت را در یک تحلیل به کار ببریم.";
 
-export function speakerNotes(d, location) {
+export function speakerNotes(d, location, plot) {
+  const cues = d.frames?.[location.step]?.cues;
+  if (cues) return cues[plot?.plotRow||0]+(plot?.plotCount===6?"\n\n"+cues[7]:"");
   return location.map?.reason === "section-end" && location.map.section === 1
     ? returnToSecondSection
     : d.stepNotes?.[location.step] ?? d.notes;

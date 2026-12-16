@@ -17,7 +17,7 @@
 
 ### Session two replication
 
-Run `python workshops/rossi.py --export` from the course root with pandas, NumPy and lifelines installed. Run `Rscript workshops/rossi.R` there with the survival package. For Stata 17 or later, set the working directory to the course root, then run `do "workshops/rossi.do"`. The preserved first-workshop-only Stata file is `workshops/rossi-session-1.do`.
+Run `python workshops/rossi.py --export` from the course root with pandas, NumPy and lifelines installed. Run `Rscript workshops/rossi.R` there with the survival package. For Stata 17 or later, save your work, start a fresh session in the data folder and run `do "../workshops/rossi.do"`. The preserved first-workshop-only Stata file is `workshops/rossi-session-1.do`.
 
 The primary Cox model uses Efron ties for the seven coefficients and Breslow increments for the displayed conditional curves. The reduced model uses financial assistance alone. The sensitivity model estimates a separate baseline for each value of prior work experience and six common coefficients. Its assistance HR is 0.68376. The lifelines identity-week test for age still gives p = 0.000447. All models use the same 432 rows. The sensitivity model supplies no single HR for prior work experience.
 

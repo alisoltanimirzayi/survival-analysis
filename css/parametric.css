@@ -538,3 +538,102 @@
 [data-s6="aftCheck"] .s6-body {gap: 14px}
 [data-s6="weibullShape"] .s6-body {gap: 16px}
 [data-s6="weibullShape"] .s6-evidence {gap: 10px}
+
+/* Additional paired comparisons use the existing course typography and palette. */
+.s6-page[data-s6="dualLab"] .s6-evidence { gap: 12px }
+.s6-page[data-s6="dualLab"] .s6-stat strong {font-variant-numeric:tabular-nums}
+.s6-page[data-s6="peak"] .s6-row section:last-child {border-inline-start:1px solid var(--grid);padding-inline-start:18px}
+@media (max-width:760px) {
+  body.mobile-reader .s6-page[data-s6="peak"] .s6-row section:last-child {border:0;padding:0}
+}
+
+/* PH and AFT. Keep the two questions distinct before drawing any curves. */
+[data-aft] .s6-body {grid-template-columns: minmax(0,1fr) minmax(0,1.64fr);gap:64px}
+[data-aft] .s6-copy p {font-size:28px;line-height:1.75}
+[data-aft] .s6-evidence {gap:24px}
+[data-aft] .s6-call {font-size:24px}
+[data-aft] .s6-note {font-size:22px;line-height:1.65}
+[data-aft] .s6-math {font-size:44px;color:var(--blue)}
+[data-aft] .s6-aft-name {font-size:19px;margin-bottom:16px}
+.aft-question {font-size:41px;font-weight:650;line-height:1.65;text-wrap:balance}
+.aft-question em {font-style:normal;color:var(--blue)}
+.aft-muted {font-size:29px;font-weight:450;color:var(--muted);border-bottom:1px solid var(--grid);padding-bottom:18px}
+.aft-term {font-size:30px;font-weight:700;line-height:1.5;display:flex;align-items:center;justify-content:space-between;border-top:2px solid;padding-top:15px}
+.aft-term bdi {font:500 20px var(--mono);color:var(--blue)}
+.aft-choices h2 {border-bottom:2px solid var(--ink);padding-bottom:10px}
+.aft-choices>div {display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:baseline;font-size:23px;line-height:1.6;padding:10px 0}
+.aft-choices>div + div {border-top:1px solid var(--grid)}
+.aft-choices strong {color:var(--blue)}
+[data-s6="interpretationAxis"] .aft-choices:first-child {color:var(--muted)}
+[data-s6="interpretationAxis"] .aft-choices:first-child strong {color:inherit}
+[data-s6="interpretationAxis"] .aft-choices:last-child>div {grid-template-columns:1.2fr 1fr}
+.aft-symbols {margin:0;border-top:2px solid var(--ink)}
+.aft-symbols>div {display:grid;grid-template-columns:95px 1fr;align-items:center;font-size:24px;line-height:1.6;border-bottom:1px solid var(--grid);padding:7px 0}
+.aft-symbols dt {text-align:center}
+.aft-symbols dd {margin:0}
+.aft-active dt {color:var(--blue)}
+[data-s6="timeNoise"] .s6-evidence {gap:12px}
+[data-s6="compareCoefficients"] .s6-math {font-size:31px;padding-block:30px}
+[data-s6="compareCoefficients"] .s6-row {gap:34px}
+[data-s6="compareCoefficients"] .s6-row section {text-align:center}
+[data-s6="timeRatio"] .s6-math {font-size:58px;padding-block:25px}
+[data-aft] .s6-table :is(td,th) {font-size:23px;padding:10px 9px;vertical-align:middle}
+[data-aft] .s6-table th:not(:first-child) {color:var(--blue);font-weight:750}
+[data-s6="frameworkTable"] .s6-table td:first-child {width:25%;font-weight:600}
+[data-s6="frameworkTable"] .s6-table td:nth-child(2) {width:38%}
+[data-s6="distributionTable"] .s6-table :is(td,th):nth-child(n+3) {text-align:center;width:16%;font-size:25px}
+[data-s6="distributionTable"] .s6-table :is(td,th) {padding-block:8px}
+[data-s6="distributionTable"] .s6-table tbody tr:is(:nth-child(2),:nth-child(3)) {background:color-mix(in srgb,var(--blue) 7%,transparent);font-weight:650}
+.aft-tick {font-family:Arial,sans-serif;font-weight:bold;color:var(--blue)}
+.aft-dash {color:var(--muted)}
+[data-s6="medianLab"] .s6-copy p {font-size:26px}
+[data-s6="medianLab"] .s6-evidence {gap:18px}
+.aft-duration {padding:12px 0}
+.aft-duration>div:first-child,.aft-ticks,.aft-arithmetic {display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:24px}
+.aft-duration strong {font-variant-numeric:tabular-nums;color:var(--blue)}
+.aft-duration:nth-child(2) strong {color:var(--event-text)}
+.aft-track {position:relative;background:var(--grid);height:3px;margin:17px 0 6px}
+.aft-track i {position:absolute;top:-5px;height:13px;background:var(--blue)}
+.aft-duration:nth-child(2) i {background:var(--vermilion)}
+.aft-ticks {color:var(--muted);font-size:19px}
+.aft-arithmetic {padding-block:18px;border-block:1px solid var(--grid)}
+.aft-arithmetic bdi {font-weight:750;font-size:34px;color:var(--blue)}
+[data-s6="medianLab"] .s6-call {font-size:28px;font-weight:650}
+.mobile-reader #stage #slide.s6-lesson [data-aft] {
+  & .s6-body {display:flex;flex-direction:column;gap:22px;align-items:stretch}
+  & .aft-question {font-size:24px}
+  & .aft-muted {font-size:18px}
+  & .aft-term {font-size:20px;flex-wrap:wrap;gap:8px}
+  & .aft-term bdi,& .s6-aft-name {font-size:15px}
+  & .aft-choices>div {grid-template-columns:1fr;gap:1px;font-size:16px}
+  & .aft-choices h2 {font-size:18px}
+  & .aft-symbols>div {font-size:16px;grid-template-columns:46px 1fr}
+  & .s6-math {font-size:clamp(16px,6cqw,26px);padding:6px 0}
+  & .s6-table :is(td,th) {font-size:clamp(12px,4cqw,16px);width:auto;padding:8px 4px;line-height:1.65}
+  & .s6-table td:first-child {width:29%}
+  & .s6-presets {gap:5px}
+  & .s6-presets button {padding:2px}
+  & .aft-duration>div:first-child,& .aft-arithmetic {font-size:16px}
+  & .aft-arithmetic {flex-direction:column;align-items:center;gap:5px;padding-block:10px}
+  & .aft-arithmetic bdi {font-size:24px}
+  & .aft-ticks {font-size:14px}
+}
+
+.mobile-reader #stage #slide.s6-lesson [data-s6="medianLab"] {
+  & .s6-body {gap:10px}
+  & .s6-copy {padding-top:7px}
+  & .s6-copy p {font-size:16px;line-height:1.55}
+  & .s6-controls {margin-top:5px;gap:2px;grid-template-columns:1fr auto;align-items:center}
+  & .s6-controls label {grid-column:1/-1;gap:0}
+  & .s6-controls label input {min-height:34px}
+  & .s6-controls button {font-size:15px}
+  & .s6-action {margin-inline-start:9px}
+  & .s6-evidence {gap:8px}
+  & .s6-evidence h2 {font-size:18px;margin:0}
+  & .aft-duration {padding:4px 0}
+  & .aft-track {margin:9px 0 5px}
+  & .aft-track i {height:9px;top:-3px}
+  & .aft-arithmetic {gap:2px;padding:4px 0}
+  & .aft-arithmetic bdi {font-size:21px}
+  & .s6-call {font-size:17px}
+}

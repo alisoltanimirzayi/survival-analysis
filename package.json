@@ -9,8 +9,11 @@
     "test:cox": "node tests/section-five.cjs",
     "test:session-two": "node tests/session-two.cjs",
     "test:visual": "node tests/review.cjs",
-    "test": "node --test tests/navigation.test.js tests/calculations.test.js tests/curriculum.test.js tests/section-five.test.js tests/section-six.test.js tests/section-seven.test.js",
-    "test:integration": "node tests/integration.cjs"
+    "test": "node --test \"tests/*.test.js\"",
+    "test:integration": "node tests/integration.cjs",
+    "test:schoenfeld": "node tests/astra.cjs changed schoenfeld && node tests/astra.cjs schoenfeld",
+    "test:aft": "node tests/astra.cjs changed param-refit model-axes ph-reminder rate-to-time aft-model aft-ratio aft-median ph-aft param-groups aft aft-output fit-tradeoff && node tests/astra.cjs aft",
+    "test:astra": "node tests/astra.cjs visual && node tests/astra.cjs guide && node tests/astra.cjs presenter && node tests/astra.cjs tools && node tests/astra.cjs flow && node tests/section-eight.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

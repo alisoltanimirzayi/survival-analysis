@@ -1,3 +1,4 @@
+import { ratios, timelineKey } from "./session-two/aft-introduction.js";
 import { staggered } from "./session-two/employment.js";
 import { M } from "./graphics.js";
 import { fa } from "../calculations.js";
@@ -106,18 +107,118 @@ function criterionScore(model, key) {
   const value = fa(model[key], 2);
   return model[key] === Math.min(...fits.map(m => m[key])) ? "<b>" + value + "</b>" : value;
 }
+// Compare specifications separately from what a one-unit contrast means.
+const choices=(label,items)=>'<section class="aft-choices">'+title(label)+items.map(([name,detail])=>
+  '<div><strong>'+name+'</strong><span>'+detail+'</span></div>').join("")+'</section>';
+const distributionAxis=()=>choices("۱　برای توزیع زمان چه فرضی داریم؟",[
+  ["نیمه‌پارامتری","در کاکس، شکل مخاطرهٔ پایه را از پیش تعیین نمی‌کنیم."],
+  ["پارامتری","توزیع زمان را از یک خانواده مثل وایبل انتخاب می‌کنیم."],
+]);
+const questionLine=(text,quiet=false)=>'<div class="aft-question'+(quiet?' aft-muted':'')+'">'+text+'</div>';
+const termLine=(faName,enName)=>'<div class="aft-term">'+faName+'<bdi dir="ltr" lang="en">'+enName+'</bdi></div>';
+const ratePrompt=()=>questionLine('یک متغیر مستقل، <em>نرخ لحظه‌ای</em> وقوع رویداد را چند برابر می‌کند؟');
+const previousQuestion="نرخ پیدا کردن شغل چقدر بیشتر است؟";
+const timeFormula=()=>eq`\ln(T)=\beta_0+\beta_1 X+\sigma\varepsilon`;
+const symbols=[
+  ["T","زمان انتظار تا وقوع رویداد"],
+  ["X","متغیر مستقل، مثلاً داشتن سابقهٔ کار"],
+  ["\\beta_0","عرض از مبدأ مدل"],
+  ["\\beta_1","ضریب متغیر مستقل"],
+  ["\\sigma","پارامتر مقیاس"],
+  ["\\varepsilon","جزء تصادفی مدل"],
+];
+function formulaParts(n){
+  return timeFormula()+'<dl class="aft-symbols">'+symbols.slice(0,n).map(([v,txt],i)=>
+     '<div'+(i>=n-2?' class="aft-active"':'')+'><dt dir="ltr">'+M(v)+'</dt><dd>'+txt+'</dd></div>').join("")+'</dl>';
+}
+const tick='<span class="aft-tick" role="img" aria-label="کاربرد رایج">✓</span>';
+const dash='<span class="aft-dash" role="img" aria-label="در این جدول مطرح نیست">—</span>';
+const aftVisuals = {
+  distributionAxis:()=>distributionAxis()+questionLine("برای مقایسهٔ افراد با سابقه و بدون سابقه، <em>چه چیزی</em> را مقایسه می‌کنیم؟"),
+  interpretationAxis:()=>distributionAxis()+choices("۲　رابطهٔ سابقهٔ کار با پیدا کردن شغل را چطور بیان می‌کنیم؟",[
+    ["مدل مخاطرات متناسب "+inline("(PH)"),"نرخ لحظه‌ای را مقایسه می‌کنیم."],
+    ["مدل زمان شکست شتاب‌یافته "+inline("(AFT)"),"مدت انتظار را مقایسه می‌کنیم."],
+  ]),
+  rateQuestion:()=>ratePrompt()+row(stat("بدون سابقه · نرخ مرجع","۱ برابر"),stat("دارای سابقه","۱٫۵ برابر"))+
+    note("نرخ‌ها را در یک لحظه، بین کسانی مقایسه می‌کنیم که هنوز شغلی پیدا نکرده‌اند و سایر ویژگی‌هایشان در مدل یکسان است."),
+  rateRatio:()=>ratePrompt()+termLine("نسبت مخاطره","Hazard Ratio — HR")+
+    eq`\mathrm{HR}=\exp(\beta)`+call("اگر کد گروه بدون سابقه ۰ و کد گروه دارای سابقه ۱ باشد، نسبت ۱٫۵ یعنی نرخ گروه دارای سابقه ۵۰ درصد بیشتر است."),
+  switchRate:()=>termLine("نرخ وقوع رویداد","PH")+questionLine(previousQuestion)+
+    call("در مثال ما نرخ پیدا کردن شغل ۵۰ درصد بیشتر بود. هنوز نمی‌دانیم مدت بیکاری چقدر کوتاه‌تر است."),
+  switchTime:()=>questionLine(previousQuestion,true)+questionLine("<em>مدت انتظار</em> برای پیدا کردن شغل چقدر کوتاه‌تر است؟")+
+    call("برای پاسخ، زمان‌های انتظار را مقایسه می‌کنیم. از ۵۰ درصد بیشتر بودن نرخ نمی‌توان نتیجه گرفت که مدت انتظار نصف شده است."),
+  timeQuestion:()=>questionLine("در این رویکرد، مستقیماً <em>لگاریتم زمان وقوع رویداد</em> را مدل‌سازی می‌کنیم.")+
+    note("در مثال ما، زمان از آغاز بیکاری تا پیدا کردن اولین شغل اندازه‌گیری می‌شود."),
+  timePredictor:()=>formulaParts(4)+note("بدون سابقه "+inline("X = ۰")+"　 ·　 دارای سابقه "+inline("X = ۱")),
+  timeNoise:()=>formulaParts(6)+note("برای افراد سانسورشده، می‌دانیم انتظارشان از مدت مشاهده بیشتر بوده است. این اطلاعات هم وارد درست‌نمایی می‌شود."),
+  timeRatio:()=>termLine("نسبت زمان","Time Ratio — TR")+eq`\mathrm{TR}=\exp(\beta)`+
+    call("در معادلهٔ قبل، ضریب سابقهٔ کار "+inline(M("\\beta_1"))+" بود. وقتی این ضریب به لگاریتم زمان اضافه می‌شود، خودِ زمان در "+inline(M("\\exp(\\beta_1)"))+" ضرب می‌شود."),
+  compareCoefficients:()=>row(panel("مخاطرات متناسب",eq`\mathrm{HR}=\exp(\beta_{\mathrm{PH}})`,"نسبت دو نرخ لحظه‌ای"),
+    panel("زمان شکست شتاب‌یافته",eq`\mathrm{TR}=\exp(\beta_{\mathrm{AFT}})`,"نسبت دو زمان متناظر، مثلاً دو میانه"))+
+    call("در هر مدل، عدد e را به توان ضریب همان مدل می‌رسانیم. این دو ضریب لزوماً برابر نیستند."),
+  frameworkTable:()=>table(["ویژگی","PH","AFT"],[
+    ["آنچه مدل می‌کنیم","نرخ لحظه‌ای وقوع رویداد","زمان انتظار تا وقوع رویداد"],
+    ["پرسش اصلی","نرخ وقوع رویداد چند برابر می‌شود؟","زمان انتظار چند برابر می‌شود؟"],
+    ["خروجی قابل تفسیر",inline("HR"),inline("TR")],
+    ["برابر با ۱","نرخ‌های برابر","زمان‌های متناظر برابر"],
+    ["بیشتر از ۱","نرخ بیشتر","انتظار طولانی‌تر"],
+    ["کمتر از ۱","نرخ کمتر","انتظار کوتاه‌تر"],
+  ])+call("برای تبدیل نسبت مخاطره به نسبت زمان، باید دربارهٔ توزیع زمان هم فرضی داشته باشیم."),
+  distributionTable:()=>table(["مدل","نوع مدل","PH","AFT"],[
+    ["کاکس استاندارد","نیمه‌پارامتری",tick,dash],
+    ["نمایی","پارامتری",tick,tick],
+    ["وایبل","پارامتری",tick,tick],
+    ["گومپرتز استاندارد","پارامتری",tick,dash],
+    ["لگ‌نرمال","پارامتری",dash,tick],
+    ["لگ‌لجستیک","پارامتری",dash,tick],
+  ])+note("فقط صورت‌های رایج این کارگاه را می‌بینیم. اینجا AFT را با توزیع مشخص بررسی می‌کنیم. روش‌های نیمه‌پارامتری AFT و چارچوب‌های رگرسیونی دیگری هم وجود دارند."),
+};
+function medianLab(s){
+  const tr=s[timelineKey(s.step)], months=10*tr;
+  const interpretation=tr===1?"مدت انتظار تفاوتی ندارد.":tr===0.5?"مدت انتظار نصف شده است.":tr===2?"مدت انتظار دو برابر شده است.":
+    "مدت انتظار "+fa(Math.abs(tr-1)*100,0)+" درصد "+(tr<1?"کوتاه‌تر":"طولانی‌تر")+" است.";
+  const line=(name,value)=>'<div class="aft-duration"><div>'+name+'<strong>'+fa(value,1)+' ماه</strong></div>'+
+    '<div class="aft-track" dir="ltr"><i style="width:'+value*5+'%"></i></div></div>';
+  return title("میانهٔ مدت بیکاری در دو گروه")+
+    '<div class="aft-timelines">'+line("بدون سابقه · مرجع",10)+line("دارای سابقه",months)+
+    '<div class="aft-ticks" dir="ltr">'+[0,5,10,15,20].map(v=>'<span>'+fa(v)+'</span>').join("")+'</div></div>'+
+    '<div class="aft-arithmetic"><span>میانهٔ گروه دوم = میانهٔ مرجع × نسبت زمان</span>'+
+    inline("۱۰ × "+fa(tr,2)+" = "+fa(months,1))+'</div>'+
+    call(interpretation)+
+    (s.step===ratios.length?note("با ثابت بودن سایر ویژگی‌ها، مقیاس زمان در کل توزیع تغییر می‌کند. زمان دقیق شاغل شدن هر فرد را نمی‌دانیم."):"");
+}
+
 const staticVisuals = {
+  ...aftVisuals,
+  peak: () => {
+    const m = families[3], ticks = [0, 2, 4, 6, 8, 10, 12];
+    const opts = {w:630,h:264,xs:ticks,cursor:4};
+    return row(
+      panel("نرخ لحظه‌ای یافتن شغل", plot(H,[m.h],{...opts,top:0.36, marks:[[4,m.h(4)],[10,m.h(10)]]}),
+        "حدود ماه چهارم نرخ به قله نزدیک است. سپس کاهش می‌یابد."),
+      panel("احتمال ادامهٔ بیکاری", plot(S,[m.S],{...opts,marks:[[4,.5],[10,m.S(10)]],links:[[0,4,.5]]}),
+        "ماه چهارم ۵۰٪ و ماه دهم حدود " + fa(100*m.S(10),1) + "٪ هنوز بیکارند.")
+    );
+  },
+  partialFull: () => table(["زمان شغل الف","ماه دوم","ماه اول"],[
+      ["اولین مقایسه","الف از ۳ نفر","الف از ۳ نفر"],
+      ["دومین مقایسه","ب از ۲ نفر","ب از ۲ نفر"],
+      ["مجموع نفرماه","۱۲","۱۱"],
+      ["نرخ نمایی بر ماه",inline("2/12 ≈ 0.167"),inline("2/11 ≈ 0.182")],
+    ]) + row(stat("کاکس · ضریب تحصیلات","بدون تغییر"),stat("نمایی · نرخ مشترک","افزایش")) +
+    call("در کاکس، هر بار چه کسی از بین چه کسانی شاغل شد؟ در مدل نمایی، روی‌هم‌رفته چند ماه منتظر ماندند؟"),
+
   opening: () =>
     row(
       panel(
-        "کاکس با میزان پایهٔ نامشخص",
+        "کاکس با شکل آزاد نرخ پایه",
         eq`h_0(t)` + plot(H, [(t) => 0.07 + 0.024 * Math.sin(t * 0.8) + t * 0.004], { top: 0.2, h: 225 }),
         "یکی از شکل‌های ممکن",
       ),
       panel(
-        "مدل پارامتری با پایهٔ گومپرتز",
-        eq`h_0(t;\theta)` + plot(H, [gompertz(0.05, 0.1).h], { top: 0.2, h: 225 }),
-        "نمونهٔ فرضی گومپرتز",
+        "مدل نمایی با نرخ ثابت",
+        eq`h_0(t)=\lambda` + plot(H, [e.h], { top: 0.2, h: 225 }),
+        "نرخ فرضی ۰٫۱ بر ماه",
       ),
     ),
   times: () =>
@@ -125,7 +226,7 @@ const staticVisuals = {
       staggered.map(([name, a, t, d]) => [name, fa(t - a) + " ماه", fa(d)])) +
     note("میزان مشترک را با " + M("\\lambda") + " و برآورد آن را با " + M("\\widehat\\lambda") + " نشان می‌دهیم.") +
     eq`\widehat\lambda=\frac{${staggered.map(r => r[3]).join("+")}}{${staggered.map(([,a,t]) => t-a).join("+")}}=\frac{${followUp.count}}{${followUp.months}}\approx ${followUp.rate.toFixed(3)}` +
-    call("میزان یافتن شغل حدود ۰٫۲۲۲ بر ماه است. از این میزان چگونه به احتمال بقا می‌رسیم؟"),
+    call("نرخ پیدا کردن کار حدود ۰٫۲۲۲ بر ماه است. از این میزان چگونه به احتمال بقا می‌رسیم؟"),
   views: () =>
     row(
       panel("۱ · مساحت زیر خط میزان مخاطره",
@@ -148,7 +249,7 @@ const staticVisuals = {
   constant: () =>
     plot(H, [e.h], { ...long, top: 0.2, marks: [[6, 0.1]], cursor: 6 }) +
     eq`h(t)=\lambda=0.1` +
-    call("با گذشت زمان، افراد کمتری هنوز بیکارند. حتی با میزان ثابت، تعداد مورد انتظار رویدادها در ماه‌های پیاپی کاهش می‌یابد."),
+    call("هر کسی که شاغل می‌شود از جمع کسانی که دنبال کارند بیرون می‌رود."),
   exponential: () =>
     row(
       panel(
@@ -213,7 +314,7 @@ const staticVisuals = {
     ]) +
     note("با فرض استقلال افراد و سانسور مستقل، سهم این سه نفر را در هم ضرب می‌کنیم.") +
     eq`L(\lambda)=f(2)\times f(4)\times S(6)` +
-    call("درست‌نمایی نشان می‌دهد هر مقدار پیشنهادی λ تا چه اندازه با این سه مشاهده سازگار است."),
+    call("هر عددی که برای نرخ پیشنهاد کنیم، جواب این ضرب هم عوض می‌شود."),
   candidates: () => {
     const rates = [0.1, 0.2];
     const trials = rates.map(likelihood);
@@ -234,7 +335,7 @@ const staticVisuals = {
       marks: [[6, model.S(6), 0, true]], ys: [0, model.S(6), 1],
       cursor: 6 }) +
       eq`\widehat S(6)=e^{-(1/6)\times 6}=e^{-1}\approx 0.368` +
-      call("مدل نمایی پیش‌بینی می‌کند که حدود ۳۶٫۸ درصد از افراد این جمعیت تا پایان ماه ششم همچنان بیکار بمانند.");
+      call("از هر صد نفر با شرایط مشابه، انتظار داریم حدود ۳۷ نفر بعد از شش ماه هنوز شغلی پیدا نکرده باشند.");
   },
   refit: () =>
     row(...[exponential(maximum), sampleWeibull].map((model, i) =>
@@ -250,7 +351,7 @@ const staticVisuals = {
         name, fa(a), fa(t), inline(fa(t) + " − " + fa(a) + " = " + fa(t-a)), d ? "یافتن شغل" : "سانسور",
       ])) +
     row(stat("مجموع زمان پیگیری", "۹ نفرماه"), stat("تعداد رویدادها", "۲ نفر شغل یافتند")) +
-    call("از این داده‌ها چگونه میزان مشترک یافتن شغل را به دست آوریم؟"),
+    call("حالا دو عدد داریم. دو شغل و نه نفرماه پیگیری."),
   groups: () => {
     const other = scaled(1.5);
     return plot(S, [base.S, other.S], { ...long, h: 285, xs: [0,2,4,6,8,10,12],
@@ -264,7 +365,7 @@ const staticVisuals = {
     timeGraph(1.5) +
     row(stat("میانهٔ گروه دارای سابقه", "۴ ماه"), stat("میانهٔ گروه بدون سابقه", "۶ ماه")) +
     eq`TR=\frac{6}{4}=1.5` +
-    call("نسبت زمان (Time Ratio) را با TR نشان می‌دهیم. میانهٔ انتظار گروه بدون سابقه ۵۰٪ طولانی‌تر است. در مدل کاکس، در یک زمان معین دو میزان مخاطره را مقایسه می‌کردیم."),
+    call("چون گروه دارای سابقه مرجع است، ۶ را بر ۴ تقسیم می‌کنیم. میانهٔ انتظار گروه بدون سابقه ۵۰ درصد طولانی‌تر است."),
   aftCheck: () =>
     row(...[scaled(1.5), withMedian(1,6)].map((other, i) => {
       const levels = [0.5,0.25];
@@ -275,16 +376,11 @@ const staticVisuals = {
         profiles() + timeTable(other, levels));
     })),
   aftModel: () =>
-    note("برای میانه‌های ۶ و ۴ ماه، اختلاف لگاریتم‌ها را حساب می‌کنیم.") +
-    eq`\ln 6-\ln 4=\ln(6/4)\approx 0.4055` +
-    eq`\ln T=\alpha+\gamma x+\varepsilon` +
-    table(["نماد","معنا در مثال یافتن شغل"], [
-      ["T","مدت بیکاری بر حسب ماه"],
-      ["x","دارای سابقه (مرجع) = ۰، بدون سابقه = ۱"],
-      ["α","عرض از مبدأ مدل"],
-      ["γ","اختلاف لگاریتم میانه‌ها (گروه ۱ منهای گروه ۰)"],
-      ["ε","جزء تصادفی با توزیع یکسان در دو گروه"],
-    ]),
+    title("کد گروه در مثال چهار و شش ماه") +
+    row(stat("دارای سابقه · مرجع",inline("X = ۰")),stat("بدون سابقه",inline("X = ۱"))) +
+    eq`\beta_1=\ln(\mathrm{TR})=\ln(6)-\ln(4)` +
+    eq`\ln(6/4)=\ln(1.5)\approx 0.4055` +
+    call("این محاسبه معنای ضریب را نشان می‌دهد. برای برآورد ضریب از داده‌ها، همهٔ مشاهده‌ها را وارد درست‌نمایی می‌کنیم."),
   aftFit: () =>
     title("دو نمونه از ۱۰۰ مشاهده") +
     table(["گروه","مشاهده","سهم در درست‌نمایی"], [
@@ -292,15 +388,15 @@ const staticVisuals = {
       ["بدون سابقه","سانسور در ماه چهارم",inline(M("S_1(4)"))],
     ]) +
     note("زیرنویس، کد گروه است. برای نفر اول چگالی زمان یافتن شغل را به کار می‌بریم. برای نفر دوم، احتمال بیش از چهار ماه بیکار ماندن را از منحنی گروه بدون سابقه می‌خوانیم.") +
-    call("در مدل وایبل با شکل مشترک، نرم‌افزار عرض از مبدأ، ضریب گروه و پارامتر شکل را طوری برآورد می‌کند که حاصل‌ضرب سهم‌های هر ۱۰۰ نفر بیشترین مقدار را داشته باشد."),
+    call("نرم‌افزار دنبال سه عدد می‌گردد که با داده‌های این صد نفر بیشتر جور دربیایند. این سه عدد عرض از مبدأ، ضریب گروه و شکل مشترک وایبل‌اند."),
   coefficient: () =>
     title("ضریب گروه بدون سابقه نسبت به گروه مرجع") +
-    eq`\widehat{TR}=\exp(\hat\gamma)` +
+    eq`\widehat{\mathrm{TR}}=\exp(\hat\beta_1)` +
     eq`\exp(0.4055)\approx 1.5` +
-    note("همین نسبت را از میانه‌های برآوردشده هم به دست می‌آوریم.") +
+    note("اگر خروجی نرم‌افزار از قبل نسبت زمان را نشان می‌دهد، همان عدد را به کار می‌بریم.") +
     row(stat("دارای سابقه · مرجع", "۴ ماه"), stat("بدون سابقه", "۶ ماه")) +
-    eq`6/4=1.5\qquad (1.5-1)\times100=50` +
-    call("زمان رسیدن به هر سطح بقا در گروه بدون سابقه ۵۰٪ طولانی‌تر است. از این نسبت نمی‌توان نتیجه گرفت که احتمال یافتن شغل ۵۰٪ کمتر است."),
+    eq`4\times1.5=6` +
+    call("این ۵۰ درصد دربارهٔ مدت انتظار است. برای مقایسهٔ احتمال شاغل شدن باید یک زمان مشخص انتخاب کنیم."),
   tradeoff: () =>
     table(["مدل", "تعداد پارامترها", "لگاریتم درست‌نمایی"], fits.map(m =>
       [m.label, fa(m.p), inline(fa(m.logL))])) +
@@ -315,6 +411,22 @@ const staticVisuals = {
     call("AIC اندکی به نفع وایبل و BIC اندکی به نفع مدل نمایی است. چون اختلاف‌ها کم‌اند، پیش‌بینی هر دو مدل را در زمان مورد نظر مقایسه می‌کنیم."),
 };
 const labVisuals = {
+  medianLab,
+  dualLab: ({compareHR=2}) => {
+    const comparison = (k) => {
+      const t = 8 * Math.pow(compareHR, -1/k);
+      const ref = withMedian(k,8), other = withMedian(k,t);
+      return panel(k===1?"نمایی · شکل ۱":"وایبل · شکل ۲",
+        plot(S,[ref.S, other.S],{w:440,h:235, max:12, xs:[0,4,8,12],
+          links:[[0,8,.5],[0,t,.5]], marks:[[8,.5,0,true],[t,.5,1,true]]}) +
+          stat("میانهٔ گروه دانشگاهی",fa(t,2)+" ماه",inline("TR = "+fa(t/8,3))));
+    };
+    return row(comparison(1),comparison(2)) +
+      legend("غیردانشگاهی · میانهٔ ۸ ماه","دانشگاهی") +
+      note("در هر نمودار، شکل "+inline(M("k"))+" برای دو گروه یکسان است. در وایبل با شکل مشترک " +
+        inline(M("TR=HR^{-1/k}"))+" است. در کاکس، بدون فرضی دربارهٔ شکل توزیع، چنین تبدیلی نداریم.");
+  },
+
   expLab: ({ expRate: r }) => {
     const model = exponential(r),
       t = model.median,
@@ -335,7 +447,7 @@ const labVisuals = {
       eq`\exp(-\lambda t_{0.5})=0.5\quad\Rightarrow\quad t_{0.5}=\frac{\ln 2}{\lambda}` +
       note("چون صورت کسر (" + inline(M("\\ln 2 \\approx 0.693")) +
           ") ثابت است، با دو برابر شدن λ در مخرج، میانه نصف می‌شود.") +
-      call("این فرمول فقط وقتی به کار می‌رود که میزان یافتن شغل ثابت باشد.")
+      call("این فرمول فقط وقتی به کار می‌رود که نرخ پیدا کردن کار ثابت باشد.")
     );
   },
   likelihoodLab: ({ likelihoodRate: r }) => {
@@ -383,6 +495,7 @@ const labVisuals = {
 };
 
 const controls = {
+  dualLab: [["compareHR", "نسبت مخاطرهٔ دانشگاهی به مرجع", 0.75, 2.5, 0.05]],
   expLab: [["expRate", "میزان λ بر ماه", 0.05, 0.25, 0.01]],
   likelihoodLab: [["likelihoodRate", "میزان پیشنهادی λ", 0.02, 0.4, 0.001]],
   aftLab: [["tr", "نسبت زمان TR", 0.5, 2, 0.05]],
@@ -393,10 +506,11 @@ function labControls(key, s) {
     `<button data-param="${param}" data-value="${v}" aria-pressed="${s[param] === v}">${label}</button>`;
   return (
     '<div class="s6-controls">' +
-    controls[key]
+    (key==="medianLab" ? [[timelineKey(s.step),"نسبت زمان TR",0.5,2,0.05]] : controls[key])
       .map(
         ([param, name, min, max, step]) =>
           `<label><span>${name}<output dir="ltr">${fa(s[param], 5)}</output></span><input aria-label="${name}" aria-valuetext="${fa(s[param], 5)}" type="range" dir="ltr" id="${param}" data-param="${param}" min="${min}" max="${max}" step="${step}" value="${s[param]}"></label>` +
+          (key==="medianLab" ? '<div class="s6-presets" aria-label="نسبت‌های پیشنهادی">'+ratios.map(r=>preset(param,r,inline(fa(r,2)))).join("")+"</div>" : "") +
           (param === "expRate"
             ? '<div class="s6-presets" aria-label="مقایسهٔ میانهٔ زمان انتظار">' +
               [0.1, 0.2].map(rate => preset(param, rate,
@@ -416,8 +530,8 @@ export function renderParametric(d, s) {
     key = f.visual,
     lab = labVisuals[key];
   const evidence = lab ? lab(s) : staticVisuals[key]();
-  const copy = `<aside class="s6-copy">${key === "aftLab" ? '<bdi class="s6-aft-name" lang="en">Accelerated Failure Time</bdi>' : ""}<p>${f.lead}</p>${lab ? labControls(key, s) : ""}</aside>`;
-  return `<section class="s6-page s6-${f.layout}" data-s6="${key}">
+  const copy = `<aside class="s6-copy">${f.subtitle ? '<bdi class="s6-aft-name" lang="en" dir="ltr">'+f.subtitle+"</bdi>" : ""}<p>${f.lead}</p>${lab ? labControls(key, s) : ""}</aside>`;
+  return `<section class="s6-page s6-${f.layout}" data-s6="${key}" ${aftVisuals[key]||key==="medianLab" ? 'data-aft=""' : ""}>
  <header class="s6-head"><div class="s6-kicker"><span>بخش ششم / ${phases[d.group - 1][0]}</span><bdi>PARAM / ${String(pages.findIndex((p) => p.id === d.id) + 1).padStart(2, "0")}</bdi></div>
  <div class="s6-progress" aria-hidden="true">${phases.map((_, i) => `<i class="${i < d.group ? "seen" : ""}"></i>`).join("")}</div><h1>${f.heading}</h1></header>
  <div class="s6-body"><div class="s6-evidence" ${lab ? 'aria-live="polite"' : ""}>${evidence}</div>${copy}</div></section>`;

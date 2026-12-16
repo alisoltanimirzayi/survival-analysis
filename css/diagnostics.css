@@ -629,3 +629,76 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Build a raw age-residual plot inside a single instructional step. */
+.s7-build.s7-page {gap:8px}
+.sc-work {display:grid;grid-template-rows:68px minmax(0,1fr) 93px 51px;gap:12px;min-height:0}
+.sc-lead {align-self:center;line-height:1.55;font-size:23px;text-wrap:pretty}
+.sc-lead span {display:block;color:var(--blue)}
+.sc-pair {display:grid;grid-template-columns: .95fr 1.07fr;align-items:center;gap:55px;min-height:0}
+.sc-pair table {width:100%;border-collapse:collapse;font-size:25px;font-variant-numeric:tabular-nums;text-align:center}
+.sc-pair th {font-size:21px;font-weight:600;white-space:nowrap;border-bottom:2px solid var(--ink);padding:5px}
+.sc-pair td {border-bottom:1px solid var(--grid);line-height:1.45;padding:3px 6px}
+.sc-pair tbody tr {cursor:pointer}
+.sc-pair tr.chosen {color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,transparent);box-shadow:inset -4px 0 var(--blue);font-weight:700}
+.sc-pair tr:hover:not(.chosen) {background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.sc-pair td:last-child {font-weight:720}
+.sc-pair td button {width:100%;line-height:inherit}
+.sc-figure {display:flex;align-items:center;justify-content:center;min-height:0;height:100%}
+.sc-chart {width:100%;max-height:100%;overflow:visible}
+.sc-chart text {font:500 14px var(--fa);fill:var(--muted)}
+.sc-chart text.sc-axis {font-size:16px;fill:var(--ink);font-weight:620}
+.sc-chart .sc-grid {stroke:var(--grid);stroke-width:.7}
+.sc-chart .sc-zero {stroke:var(--ink);stroke-width:1.6}
+.sc-chart .sc-scale {fill:none;stroke:var(--muted);stroke-width:.8}
+.sc-chart [data-dot] {cursor:pointer}
+.sc-chart .sc-guides {display:none;pointer-events:none}
+.sc-chart .chosen .sc-guides {display:block}
+.sc-guides path {stroke:var(--blue);stroke-width:1.3;stroke-dasharray:.03 .02;fill:none}
+.sc-chart .sc-hit {fill:transparent}
+.sc-chart .sc-mark {fill:var(--ink);stroke:var(--paper);stroke-width:1.6}
+.sc-chart .chosen .sc-mark {fill:var(--blue);r:7px}
+.sc-chart .chosen .sc-hit {fill:var(--blue);fill-opacity:.12}
+.sc-chart [data-dot]:focus-visible .sc-hit {stroke:var(--blue);stroke-width:1.7}
+.sc-chart .chosen text,.sc-chart text.chosen {fill:var(--blue);font-weight:800;font-size:15px;paint-order:stroke;stroke:var(--paper);stroke-width:3}
+.sc-report {border-block:1px solid var(--grid);display:grid;align-items:center;grid-template-columns:1fr 2.45fr;gap:28px}
+.sc-report p {font-size:23px;line-height:1.6}
+.sc-equation {color:var(--blue);font-weight:720;font-size:26px;text-align:center;border-left:1px solid var(--grid)}
+.sc-equation bdi {font-size:34px}
+.sc-controls {display:flex;align-items:stretch;gap:10px}
+.sc-controls button {border:1px solid var(--grid);padding:4px 18px;font-size:21px;line-height:1.5;font-weight:560}
+.sc-controls button[data-plot="next"]:enabled {background:var(--blue);color:white;border-color:var(--blue)}
+.sc-controls button[data-plot="play"] {margin-inline-start:auto}
+.sc-controls button[data-plot="all"] {margin-inline-start:auto}
+.sc-controls button:disabled {color:var(--muted);opacity:.62;cursor:default}
+.sc-controls button:enabled:hover:not([data-plot="next"]) {color:var(--blue);border-color:var(--blue)}
+#plot-tools {border-block:1px solid var(--grid);margin-block:12px;padding-block:10px}
+#plot-tools .sc-controls {display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#plot-tools .sc-controls button {margin:0;padding:6px 2px;font-size:16px}
+#plot-tools .sc-controls [data-plot="next"]:enabled {color:white}
+@keyframes sc-project {from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}
+@keyframes sc-reveal {from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .sc-chart .arriving.chosen .sc-guides path {animation:sc-project .43s ease-out .12s backwards}
+  body:not(.still) .sc-chart .arriving.chosen .sc-guides path+path {animation-delay:.45s}
+  body:not(.still) .sc-chart .arriving.chosen :is(circle,text) {animation:sc-reveal .24s ease-out .82s backwards}
+  body:not(.still) .sc-lead span {animation:sc-reveal .4s ease 1.45s backwards}
+}
+.mobile-reader #stage #slide.s7-lesson .s7-build {
+  & .sc-work {display:flex;flex-direction:column;gap:10px}
+  & .sc-lead {font-size:16px;line-height:1.6}
+  & .sc-pair {grid-template-columns:minmax(0,1fr);gap:12px}
+  & .sc-pair th {font-size:13px;white-space:normal;line-height:1.4;padding:5px 2px}
+  & .sc-pair td {font-size:17px;padding:2px}
+  & .sc-pair button {min-height:28px;padding:0}
+  & .sc-chart {height:auto;max-height:none}
+  & .sc-chart text {font-size:18px}
+  & .sc-chart text.sc-axis {font-size:19px}
+  & .sc-chart .chosen text {font-size:17px}
+  & .sc-report {grid-template-columns:1fr;gap:1px;padding-block:6px}
+  & .sc-report p {font-size:15px;line-height:1.55}
+  & .sc-equation {font-size:16px;border:0}
+  & .sc-equation bdi {font-size:21px}
+  & .sc-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  & .sc-controls button {margin:0;font-size:15px;padding:3px;min-height:42px}
+}

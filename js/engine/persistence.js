@@ -10,6 +10,10 @@ function cleanValues(id, o) {
   for (const [k, [, lo, hi]] of Object.entries(experiments[id] || {}))
     if (Number.isFinite(o?.[k])) r[k] = Math.max(lo, Math.min(hi, o[k]));
   if("diagPerson" in r) r.diagPerson=Math.round(r.diagPerson);
+  if(id==="schoenfeld"){
+    r.plotCount=Math.round(r.plotCount||0);
+    r.plotRow=r.plotCount?Math.min(r.plotCount,Math.round(r.plotRow)||r.plotCount):0;
+  }
   if("horizon" in r) r.horizon=Math.round(r.horizon);
   return r;
 }
@@ -157,7 +161,17 @@ export function validate(raw) {
   // The four-slide edition put the residual example and its trend on separate pages.
   if(raw.sessionTwoRevision===2 && raw.diagnosticRevision===2) {
     migration.schoenfeld = [locationAt("schoenfeld",1)];
-    migration["residual-pattern"] = [locationAt("schoenfeld",2)];
+    migration["residual-pattern"] = [locationAt("schoenfeld",3)];
+  }
+  if(raw.sessionTwoRevision===2 && [1,3].includes(raw.diagnosticRevision))
+    migration.schoenfeld=[0,1,3].map(step=>locationAt("schoenfeld",step));
+  // Setup was inserted before verification. Keep prior progress on the same material.
+  if (!raw.workshopRevision) {
+    const id = "rossi-verify";
+    const shift = point => point.id === id ? locationAt(id, point.step + 1) : point;
+    for (const key of Object.keys(migration))
+      migration[key] = migration[key].map(shift);
+    migration[id] ??= [locationAt(id, 1), locationAt(id, 2)];
   }
   const l = cleanLocation(raw.location, 0, migration);
   if (!l) return null;

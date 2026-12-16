@@ -1,25 +1,22 @@
-** Run from the course root, with data/rossi.csv available.
+** Save active work first. Start Stata in the data folder containing rossi.csv.
 ** To run a line or all the lines at once, select them
 ** And then click Ctrl + D
 
 
+
 * ========================= *
 *							*
-*		  Session 1			*
+*		Prepare Data		*
+*	  Import CSV File		*
 *							*
 * =========================	*
-
-* ------------------------------------- *
-*	Import CSV File
-* ------------------------------------- *
-
 
 // Declare Version
 version 17.0
 clear all
 
 // Import CSV File
-import delimited "data/rossi.csv", clear
+import delimited "rossi.csv", clear
 
 
 // Check Data Attributes
@@ -30,7 +27,7 @@ codebook
 summarize
 
 // Sample Characteristic
-tab fin arrest // The result is represented in slide 69
+tab fin arrest
 summ week if arrest == 0
 
 
@@ -69,32 +66,15 @@ sts list, by(fin) at(26 52) cumhaz
 sts test fin, logrank
 display %9.6f chi2tail(1, r(chi2))
 
-
-
-
-
-* ========================= *
-*							*
-*		  Session 2			*
-*							*
-* =========================	*
-
 * Workshop II. Continue with the same participants and time origin.
-
-* ------------------------------------- *
-*	Check Data Attributes
-* ------------------------------------- *
-
+assert _N == 432
+assert inrange(week,1,52)
 foreach v in arrest fin race wexp mar paro {
     assert inlist(`v',0,1)
 }
-
-assert !missing(age, prio)
-
-* ------------------------------------- *
-*	Cox Model - estimates
-* ------------------------------------- *
-
+assert !missing(age,prio)
+count if arrest==1
+assert r(N)==114
 local terms fin age race wexp mar paro prio
 stcox fin, efron
 stcox `terms', efron
@@ -102,11 +82,8 @@ estimates store primary
 estat phtest, detail
 estat phtest, plot(age)
 estat phtest, plot(wexp)
-
 stcurve, survival at1(fin=0 age=25 race=1 wexp=1 mar=0 paro=1 prio=3) at2(fin=1 age=25 race=1 wexp=1 mar=0 paro=1 prio=3)
-
-* Compute Breslow baseline increments with the fitted Efron coefficients.
-
+* Compute Breslow baseline increments explicitly with the fitted Efron coefficients.
 predict double xb, xb
 gen double score=exp(xb)
 scalar H52=0
@@ -126,7 +103,9 @@ gen double log_event_time=arrest*ln(week)
 quietly summarize log_event_time, meanonly
 scalar jacobian=r(sum)
 foreach family in weibull lognormal loglogistic {
-    streg `terms', distribution(`family') time
+    local metric ""
+    if "`family'" == "weibull" local metric "time"
+    streg `terms', distribution(`family') `metric' tratio
     display "TR for assistance: " exp(_b[fin])
     scalar ll_time=e(ll)-jacobian
     scalar p=e(rank)

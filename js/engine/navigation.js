@@ -1,3 +1,4 @@
+import { timelineDefaults, timelineKey } from "../course/session-two/aft-introduction.js";
 import { course } from "./course-manifest.js";
 
 const { byId, sections, sessions } = course;
@@ -27,8 +28,10 @@ export const experiments = {
   "censored-likelihood": { likelihoodRate:[.1,.02,.4] },
   "param-extrapolation": { horizon:[8,4,12] },
   links: modelControls,
+  "aft-output": { compareHR: [2,0.75,2.5] },
+  "aft-median": Object.fromEntries(timelineDefaults.map((value,i) => [timelineKey(i),[value,0.5,2]])),
   aft: { tr: [1.5, 0.5, 2] },
-  schoenfeld: { diagPerson: [2,0,2] },
+  schoenfeld: { diagPerson: [2,0,2], plotCount:[0,0,6], plotRow:[0,0,6] },
 };
 export const initialMap = () => ({ reason: "initial", section: 0, next: 1 });
 const page = (id, step = 0) => ({ id, step });
@@ -41,10 +44,11 @@ export const fresh = () => ({
   version: VERSION,
   sectionTwoRevision: 4,
   estimationRevision: 1,
-  diagnosticRevision: 3,
+  diagnosticRevision: 4,
   parametricRevision: 9,
   coxRevision: 6,
   sessionTwoRevision: 2,
+  workshopRevision: 1,
   location: page("cover"),
   progress: { steps: {}, opened: {}, skipped: {}, skippedSlides: {} },
   interactions: {},
@@ -216,7 +220,12 @@ export function transition(s, a) {
     case "NEXT_SLIDE":
       if (l.map) return transition(s, continuation(s));
       if (d.id === "conclusion" && (a.type==="NEXT_SLIDE" || l.step===d.maxStep)) return s;
-      if (a.type === "NEXT_STEP" && l.step < d.maxStep) return move(record(s), page(d.id, l.step + 1));
+      if (a.type === "NEXT_STEP" && l.step < d.maxStep) {
+        const result=move(record(s), page(d.id,l.step+1));
+        if(d.id==="schoenfeld" && l.step===1)
+          result.interactions={...s.interactions,schoenfeld:{...values(s),plotCount:0,plotRow:0}};
+        return result;
+      }
       if (a.type === "NEXT_SLIDE" && l.step < d.maxStep) {
         const progress = { ...s.progress, skippedSlides: { ...s.progress.skippedSlides, [d.id]: true } };
         return after({ ...s, progress });
@@ -267,6 +276,12 @@ export function transition(s, a) {
           : transition(s, { type: "OPEN_ROADMAP" });
       const step = bounded(Math.trunc(Number(a.step) || 0), 0, byId[a.id].maxStep);
       return move(s, page(a.id, step), { remember: a.deliberate !== false });
+    }
+    case "PLOT_EVENT": {
+      if(d.id!=="schoenfeld" || l.step!==2) return s;
+      const plotCount=bounded(a.count,0,6),plotRow=plotCount?bounded(a.row,1,plotCount):0;
+      if(!Number.isInteger(plotCount)||!Number.isInteger(plotRow))return s;
+      return {...s,interactions:{...s.interactions,schoenfeld:{...values(s),plotCount,plotRow}}};
     }
     case "SET_VALUE": {
       const bounds = experiments[d.id]?.[a.key];

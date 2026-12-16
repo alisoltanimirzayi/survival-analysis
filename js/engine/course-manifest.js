@@ -115,7 +115,7 @@ const transitions = [
   "این برآوردها و مقایسهٔ گروه‌ها را چگونه در یک مطالعهٔ واقعی بازتولید کنیم؟",
   "اگر دو گروه از نظر سن و سابقه متفاوت باشند، مقایسهٔ خام را چگونه تکمیل کنیم؟",
 ];
-const durations = [25, 50, 45, 45, 45, 40, 27, 53];
+const durations = [25, 50, 45, 45, 42, 39, 24, 60];
 function decorate(raw, section, session) {
   const a = raw.original === undefined ? null : anchorSlides[raw.original];
   const d = {
@@ -209,7 +209,7 @@ const chargedBoundaries = new Map([
   [8, [sessions[1].summary, synthesis]],
 ]);
 for (const section of sections) {
-  if (section.n <= 2 || section.n > 5) continue; // These lectures allocate time by instructional phase.
+  if (section.n <= 2 || section.n > 4) continue; // These lectures allocate time by instructional phase.
   const items = section.items,
     minutePool =
       section.minutes - (chargedBoundaries.get(section.n) || []).reduce((a, d) => a + d.minutes, 0);

@@ -15,7 +15,7 @@ const executablePath = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome
   const lesson = course.slides.filter(d=>d.section===8);
   const pages = course.slides.slice(lesson[0].index);
   const states = pages.flatMap(d=>d.frames.map((f,k)=>({f,k,id:d.id,n:d.index+1})));
-  assert.equal(lesson.reduce((sum,d)=>sum+d.minutes,0),49);
+  assert.equal(lesson.reduce((sum,d)=>sum+d.minutes,0),56);
   for(const d of lesson) for(const key of d.prerequisites) assert.ok(course.byId[key]?.index<d.index,key);
   const a=require("../data/rossi-analysis.json"), alt=require("../data/rossi-stratified.json");
   const w=a.aft.Weibull, k=Math.log(-Math.log(w.s52[0])/Math.LN2)/Math.log(52/w.median[0]);
